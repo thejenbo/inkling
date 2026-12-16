@@ -193,12 +193,12 @@ export class Bot {
   }
 }
 
-/** PLACEHOLDER cast and colors; the real identity colors come from the setup screen's palette in Figma. */
+/** PLACEHOLDER cast. Colors are from the identity palette (src/identity.ts), as in the Figma lobby: green, purple, blue. */
 export const DEFAULT_BOTS: readonly BotProfile[] = [
   {
     id: 'bot-mo',
     name: 'Mo',
-    color: '#ff8a5b',
+    color: '#98ff54',
     joinAfterMs: 4_000,
     colorForMs: 5 * 60_000,
     fillEveryMs: 9_000,
@@ -210,7 +210,7 @@ export const DEFAULT_BOTS: readonly BotProfile[] = [
   {
     id: 'bot-priya',
     name: 'Priya',
-    color: '#7bc96f',
+    color: '#bc81fe',
     joinAfterMs: 9_000,
     colorForMs: 8 * 60_000,
     fillEveryMs: 12_000,
@@ -222,7 +222,7 @@ export const DEFAULT_BOTS: readonly BotProfile[] = [
   {
     id: 'bot-sam',
     name: 'Sam',
-    color: '#6fa8ff',
+    color: '#80bdfe',
     joinAfterMs: 15_000,
     colorForMs: 11 * 60_000,
     fillEveryMs: 15_000,

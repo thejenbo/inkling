@@ -21,3 +21,8 @@ says what was built so Jenny can decide whether the spec, the design or the code
 | Hue's pick on timeout | — | "Random page from the open category" | The server tracks the picker's open tab, so a timeout picks from it | No |
 | "I'm done" from an idle player | — | Activity is fills, undo/redo and color changes | Tapping "I'm done" also brings an idle player back into the count | No |
 | 20:00 reminder | — | Open question: once or repeat | Once | Open question in spec |
+| Setup: joiner's line | Shows “you’ve been invited to join jenbo’s coloring party!” | Handoff: “<name> invited you to their coloring party!” | Figma's copy | No, copy only |
+| Setup: disabled button | Identity color at 70% with a dark grey border | — | Themis's grey disabled style (see docs/themis-gaps.md) | Yes, small: match Figma (needs a Themis change) or accept grey |
+| Setup: exit button | Shown on the setup screen | Exit goes “back to the home screen”, which isn't in the prototype | Exit returns to a fresh start screen (drops an invite link) | Yes, small |
+| Setup: default color | Red for the creator, green for the second player | “If nothing is saved, the fields are empty” | A color is always preselected by seat (red, green, purple, blue, as in the lobby frame); only the name starts empty | No |
+| “How do parties work?” modal | Title “How do parties work?”, button “Okay, got it!”, step 4 adds “The party doesn’t stop ’til everyone drops.” | Title “How coloring parties work”, button “Got it!”, step 2 mentions the “I'm done” picture | Figma's copy (modal styling comes in its own step) | No, copy only |

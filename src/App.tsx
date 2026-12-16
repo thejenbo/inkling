@@ -1,11 +1,108 @@
-import { Button, Heading, Text } from 'themis-ds';
+import { useEffect, useMemo, useState } from 'react';
 
+import { PartyToolbar } from './components/PartyToolbar';
+import { identityColor, type IdentityColorId } from './identity';
+import { createSimulatedParty, type PartyState, type SimulatedParty } from './party';
+import { usePartyState } from './party/react';
+import { loadProfile, type Profile, saveProfile } from './profile';
+import { PartyScreen } from './screens/PartyScreen';
+import { PartySetupScreen, type SetupMode } from './screens/PartySetupScreen';
+
+/**
+ * The simulated party prototype. A plain link starts a new party; `?invite` opens a friend's party link instead
+ * (a pretend player created it), to try the joiner's side.
+ */
 export function App() {
+  const [profile, setProfile] = useState<Profile>(loadProfile);
+  const [invited, setInvited] = useState(() => new URLSearchParams(location.search).has('invite'));
+  const [party, setParty] = useState<SimulatedParty | null>(null);
+  const [joined, setJoined] = useState(false);
+
+  // A friend's party already exists before you join it: start its simulation as soon as the link opens.
+  useEffect(() => {
+    if (!invited) return;
+    const sim = createSimulatedParty({ me: { id: profile.id, name: profile.name, color: '' }, role: 'joiner' });
+    setParty(sim);
+    return () => sim.dispose();
+  }, [invited, profile.id]);
+
+  const leave = () => {
+    if (party && joined) void party.connection.send({ type: 'leave' });
+    party?.dispose();
+    setParty(null);
+    setJoined(false);
+    setInvited(false);
+    history.replaceState(null, '', location.pathname);
+  };
+
+  const submit = ({ name, color }: { name: string; color: IdentityColorId }) => {
+    const next = { ...profile, name, color };
+    saveProfile(next);
+    setProfile(next);
+    const me = { id: next.id, name, color: identityColor(color) };
+    if (party) {
+      void party.connection.send({ type: 'join', name: me.name, color: me.color });
+    } else {
+      setParty(createSimulatedParty({ me, role: 'creator' }));
+    }
+    setJoined(true);
+  };
+
+  if (party && joined) return <LobbyPlaceholder party={party} onExit={leave} />;
+  if (invited && !party) return null;
   return (
-    <main style={{ padding: 32, display: 'grid', gap: 16, justifyItems: 'start' }}>
-      <Heading level={1}>Inkling</Heading>
-      <Text>A coloring book, built on Themis.</Text>
-      <Button>Start coloring</Button>
-    </main>
+    <SetupWithParty
+      party={invited ? party : null}
+      profile={profile}
+      onSubmit={submit}
+      onExit={leave}
+    />
+  );
+}
+
+function SetupWithParty(props: {
+  party: SimulatedParty | null;
+  profile: Profile;
+  onSubmit: (details: { name: string; color: IdentityColorId }) => void;
+  onExit: () => void;
+}) {
+  const { party, profile, onSubmit, onExit } = props;
+  if (!party) {
+    return <PartySetupScreen mode={{ kind: 'create' }} savedName={profile.name} savedColor={profile.color} onSubmit={onSubmit} onExit={onExit} />;
+  }
+  return <JoinSetup party={party} profile={profile} onSubmit={onSubmit} onExit={onExit} />;
+}
+
+/** The joiner's setup screen follows the live party: the legend fills in as other pretend players arrive. */
+function JoinSetup(props: {
+  party: SimulatedParty;
+  profile: Profile;
+  onSubmit: (details: { name: string; color: IdentityColorId }) => void;
+  onExit: () => void;
+}) {
+  const state = usePartyState(props.party.connection);
+  const mode = useMemo<SetupMode>(() => {
+    const seated = seatedPlayers(state);
+    const host = Object.values(state.players).find((p) => p.joinOrder === 0);
+    return { kind: 'join', hostName: host?.name ?? 'a friend', players: seated };
+  }, [state]);
+  return <PartySetupScreen mode={mode} savedName={props.profile.name} savedColor={props.profile.color} onSubmit={props.onSubmit} onExit={props.onExit} />;
+}
+
+/** Players in their seats, in seat order, for the top bar. */
+function seatedPlayers(state: PartyState) {
+  return state.seats.flatMap((seat) => {
+    const p = seat && seat.releasedAt === null ? state.players[seat.playerId] : undefined;
+    return p ? [{ id: p.id, name: p.name, color: p.color }] : [];
+  });
+}
+
+/** Stand-in until the lobby screen is built: the top bar with the live crew. */
+function LobbyPlaceholder({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
+  const state = usePartyState(party.connection);
+  return (
+    <PartyScreen top={<PartyToolbar players={seatedPlayers(state)} onExit={onExit} />}>
+      <p>Lobby: built in the next step.</p>
+    </PartyScreen>
   );
 }
