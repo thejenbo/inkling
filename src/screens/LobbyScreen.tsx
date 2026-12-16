@@ -65,6 +65,7 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
         <PartyToolbar
           players={crew}
           onExit={onExit}
+          confirmExit
           timer={counting ? <Timer seconds={seconds} label={round === 1 ? 'until the party starts' : 'until the next round'} /> : undefined}
         />
       }

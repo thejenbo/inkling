@@ -7,7 +7,7 @@ import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import arrowRight from '../assets/doodles/arrow-right.svg';
 import { IdentityScope } from './IdentityScope';
 
-interface PartyButtonProps extends Omit<ButtonProps, 'variant' | 'tone' | 'size' | 'iconRight' | 'children'> {
+interface PartyButtonProps extends Omit<ButtonProps, 'variant' | 'tone' | 'iconRight' | 'children'> {
   /**
    * Whose button it is. `user`: filled with the player's identity color (their own actions, like "start the party").
    * `inkling`: black and white, for Inkling's voice (like "Okay, got it!").
@@ -40,6 +40,7 @@ export function PartyButton({
   arrow = false,
   fullWidth = false,
   statusLook = false,
+  size = 'medium',
   children,
   ...props
 }: PartyButtonProps) {
@@ -51,7 +52,7 @@ export function PartyButton({
         {...props}
         variant="outline"
         tone="neutral"
-        size="medium"
+        size={size}
         iconRight={arrow ? <img src={arrowRight} alt="" width={35} height={10} {...stylex.props(styles.arrow, faded && styles.faded)} /> : undefined}
         xstyle={fullWidth ? styles.fullWidth : undefined}
         disabledXstyle={isUser ? (statusLook ? identityDisabled.status : identityDisabled.surface) : undefined}

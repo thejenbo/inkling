@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ToastRegion } from 'themis-ds';
 
 import { PartyToolbar } from './components/PartyToolbar';
 import { seatedPlayers } from './crew';
@@ -7,8 +8,10 @@ import { createSimulatedParty, type SimulatedParty } from './party';
 import { usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
 import { LobbyScreen } from './screens/LobbyScreen';
+import { PickScreen } from './screens/PickScreen';
 import { PartyScreen } from './screens/PartyScreen';
 import { PartySetupScreen, type SetupMode } from './screens/PartySetupScreen';
+import { WaitingScreen } from './screens/WaitingScreen';
 
 /**
  * The simulated party prototype. A plain link starts a new party; `?invite` opens a friend's party link instead
@@ -91,14 +94,31 @@ function JoinSetup(props: {
   return <PartySetupScreen mode={mode} savedName={props.profile.name} savedColor={props.profile.color} onSubmit={props.onSubmit} onExit={props.onExit} />;
 }
 
-/** Routes by phase. Screens after the lobby are built in later steps. */
+/** Routes by phase, and by whether you're taking part in the current round. */
 function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
   const state = usePartyState(party.connection);
+  const me = party.connection.me;
+  const phase = state.phase;
   const inviteUrl = `${location.origin}${location.pathname}?invite=${state.id}`;
-  if (state.phase.kind === 'lobby') return <LobbyScreen connection={party.connection} inviteUrl={inviteUrl} onExit={onExit} />;
+  let screen;
+  if (phase.kind === 'lobby') {
+    screen = <LobbyScreen connection={party.connection} inviteUrl={inviteUrl} onExit={onExit} />;
+  } else if (phase.kind === 'picking' && phase.pickerId === me) {
+    screen = <PickScreen connection={party.connection} onExit={onExit} />;
+  } else if (phase.kind === 'coloring' && me in phase.round.participants) {
+    screen = (
+      <PartyScreen top={<PartyToolbar players={seatedPlayers(state)} onExit={onExit} confirmExit />}>
+        <p>Coloring: built in a later step.</p>
+      </PartyScreen>
+    );
+  } else {
+    screen = <WaitingScreen connection={party.connection} onExit={onExit} />;
+  }
   return (
-    <PartyScreen top={<PartyToolbar players={seatedPlayers(state)} onExit={onExit} />}>
-      <p>Page picking: built in a later step.</p>
-    </PartyScreen>
+    <>
+      {screen}
+      {/* Under the top bar (the safe area, 8px, the 40px bar, 8px). */}
+      <ToastRegion placement="top-left" topOffset="calc(env(safe-area-inset-top) + 56px)" />
+    </>
   );
 }

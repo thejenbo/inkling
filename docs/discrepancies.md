@@ -31,3 +31,10 @@ says what was built so Jenny can decide whether the spec, the design or the code
 | Lobby: party link | https://inkli.ng/ib209 | — | The prototype's own join link (`?invite=<party id>`). “copy” turns into “copied!” for 2 s; Figma has no copied state | No |
 | Lobby: countdown label | “starting in 9...” and 0:09 | 10-second countdown | Counts from “starting in 10...” / 0:10 down, so the full ten seconds show | No |
 | Lobby: later rounds | Not designed yet | Chips mark players still on the gallery (dimmed, frame icon); “start the next round” | Button copy switches to “start the next round”; the gallery marks come with the reveal and gallery screens | Later |
+| Exit confirmation | Not designed | “Leave the party? You can rejoin with the party link while it's still going.” | That copy in a small Themis Modal laid out like the coloring page's “Want a quick tour?” dialog, with “Leave” (filled) and “Stay” (outline). Shown once you're in the party (lobby, picking, waiting); the setup screen exits without asking | Yes, small: button copy |
+| Picking: “pick for me” | “pick for me” | “choose for me” | Figma's copy. Each tap previews a random page from the open tab (spec) | No, copy only |
+| Picking: page cards | Blank white cards | — | Each card shows the page's title until the real page art exists | No |
+| Picking: the picker banner | A Themis Toast in the layout, with an identity “pick for me” | — | Drawn in Inkling with the Toast's tokens (see docs/themis-gaps.md) | No |
+| Picking: tab corners | Category tabs at radius md = 20px in this frame | — | Themis ToggleButton at Inkling's radius md (10px), as everywhere else. The frame seems to use a different radius mode | Check the Figma frame |
+| Picking: 0:30 nudge | Not designed | “30 seconds left, or let Hue choose for you.” | A Themis toast under the top bar with a “pick for me” action, once per pick | No |
+| Waiting: picker's name | “Jenbo is choosing a page…” (capitalized) | “hang tight! jenbo is choosing a page for the group…” | Figma's copy, with the name exactly as the player typed it (no auto-capitals) | No |

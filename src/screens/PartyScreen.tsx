@@ -8,12 +8,26 @@ import { inkling } from '../tokens/inkling.stylex';
  * The frame every party screen shares: cream page, the top bar pinned under the status bar, and the content
  * gathered at the bottom, within the safe areas. Phone-sized; wider screens get a centered phone-width column.
  */
-export function PartyScreen({ top, children }: { top: ReactNode; children: ReactNode }) {
+export function PartyScreen({
+  top,
+  layout = 'bottom',
+  children,
+}: {
+  top: ReactNode;
+  /**
+   * `bottom`: content gathered at the bottom (setup, lobby). `fill`: content fills the space under the top bar and the
+   * page never scrolls as a whole, so a part of it can scroll on its own (page picking).
+   * @default 'bottom'
+   */
+  layout?: 'bottom' | 'fill';
+  children: ReactNode;
+}) {
+  const fill = layout === 'fill';
   return (
     <div {...stylex.props(styles.page)}>
-      <main {...stylex.props(styles.column)}>
+      <main {...stylex.props(styles.column, fill && styles.columnFill)}>
         <div {...stylex.props(styles.top)}>{top}</div>
-        <div {...stylex.props(styles.bottom)}>{children}</div>
+        <div {...stylex.props(styles.bottom, fill && styles.fill)}>{children}</div>
       </main>
     </div>
   );
@@ -38,9 +52,17 @@ const styles = stylex.create({
     paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
     paddingBottom: `max(${spacing.xl}, calc(env(safe-area-inset-bottom) + 10px))`,
   },
+  columnFill: {
+    height: '100dvh',
+    justifyContent: 'flex-start',
+  },
   top: { display: 'flex' },
   bottom: {
     display: 'flex',
     flexDirection: 'column',
+  },
+  fill: {
+    flexGrow: 1,
+    minHeight: 0,
   },
 });
