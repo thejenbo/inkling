@@ -1,0 +1,23 @@
+# Discrepancy log
+
+Where Figma, the round mechanics spec and the code don't match, or where neither source gives an answer. Each entry
+says what was built so Jenny can decide whether the spec, the design or the code should change.
+
+| Where | Figma shows | Spec says | What I built | Needs a decision? |
+| --- | --- | --- | --- | --- |
+| Scope list vs. Reveal | — | Scope lists "gallery with awards"; the Reveal section drops awards | No awards (matches the handoff doc) | No: fix the scope line |
+| Party end vs. idle | — | "Party ends the moment no player is active" vs. edge case "everyone goes idle → closes after 60:00" | Idle *between rounds* (10:00) counts as gone, so the party ends. Idle *in a round* (5:00 + 60 s) only drops someone from the count; they keep the party open, and the 60:00 backstop still applies | Decided: keep (Jenny, 2026-12-16) |
+| Round with nobody active | — | Not covered | If every participant has left or gone idle mid-round, the round ends and goes to the reveal (`nobody-active`) | Yes, small |
+| Reveal pacing | Not seen yet | Not covered | Each player swipes through the reveal at their own pace, back and forth, and can react to any page (not their own) until they move on to the gallery. Swiping is local to the phone; the server only hears "reached the gallery" | Decided (Jenny, 2026-12-16) |
+| Protected gallery time and soft limit, with a self-paced reveal | — | "Start button disabled for the first 30 s after the gallery appears"; soft limit 60 s | Per player: the next round can't start (by the picker or the soft limit) while anyone from the last round is still in their reveal, or reached the gallery less than 30 s ago. Someone sitting in the reveal is released by the 10:00 idle rule | Decided (Jenny, 2026-12-16) |
+| Coming back during the reveal | — | "They watch the rest of the reveal" | A player from the last round who rejoins before reaching the gallery lands in their reveal, and can react | No |
+| Reveal with no pages | — | Not covered | If nobody filled anything, skip the reveal and gallery and go straight back to the lobby | No |
+| Reacting to your own page | Not seen yet | Not covered | Allowed | Yes, small |
+| Soft limit start | — | "60 s after the first player returns", but "with fewer than 2 the soft limit doesn't run" | The 60 s starts when the lobby first reaches 2 | Yes, small |
+| Who's in the round | — | "Players in the lobby when the next round starts" | Frozen when picking starts (end of the 10 s countdown). Anyone reaching the lobby during picking waits for the next round | Yes, small |
+| 10:00 idle in the lobby during a round | — | "Idle outside a round: no interaction for 10:00" | Not applied to late joiners waiting in the lobby while a round they're not in runs (waiting is all they can do). Applied in the lobby between rounds, in the reveal and on the gallery | Yes, small |
+| Seat taken while idle | — | Seats: "an idle player whose seat is taken can't come back"; waiting line: "a returning player whose seat was handed off joins the back of the line" | Waiting line rule: they join the line | Decided: keep, line is in (Jenny, 2026-12-16) |
+| Line vs. mid-round seats | — | Seats can be taken any time; the line admits only between rounds | A never-used seat, or one held from before the round, can be taken mid-round when nobody is in line (the joiner waits in the lobby). The line is served only at round end or in the lobby | No |
+| Hue's pick on timeout | — | "Random page from the open category" | The server tracks the picker's open tab, so a timeout picks from it | No |
+| "I'm done" from an idle player | — | Activity is fills, undo/redo and color changes | Tapping "I'm done" also brings an idle player back into the count | No |
+| 20:00 reminder | — | Open question: once or repeat | Once | Open question in spec |
