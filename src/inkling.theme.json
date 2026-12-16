@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/themis-ds/dist/theme.schema.json",
+  "version": 1,
+  "themes": {
+    "light": {
+      "colors": {
+        "brand": "#000000",
+        "text": "#000000",
+        "background": "#FFFFFF",
+        "error": "#AF0E0E",
+        "warning": "#A35104",
+        "success": "#2C6E2F"
+      },
+      "borderWidth": "medium",
+      "radius": "medium",
+      "fonts": { "heading": "Fredoka One", "body": "Outfit" }
+    }
+  }
+}
