@@ -15,3 +15,4 @@ and whether it belongs in Themis. It feeds the Themis case study.
 | Toast with an inline button picture and a draining timer bar | Not built yet (from the handoff) | Likely |
 | Inline button picture in tooltips | Not built yet (from the handoff) | Likely |
 | A 4px border (Figma: the selected page card) | Raw `4px` in `PageGrid`; Themis's widest border token is `width.lg` (3px) | Maybe: a `width.xl` token, or Figma moves to 3px |
+| Micro button type (Figma type/button/micro: 2xs on an xs line, 8px side padding) | `DoneToggle` sets the type and trims the padding on its own content; Themis's micro size keeps the standard label type and 16px padding | Likely: micro buttons use type/button/micro |

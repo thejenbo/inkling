@@ -6,10 +6,12 @@ import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
+import doneBadge from '../assets/doodles/done-badge.svg';
 import { IdentityScope } from './IdentityScope';
 
 export type PlayerChipProps =
-  | { player: { name: string; color: string } }
+  /** `done`: they've marked themselves done coloring (Figma: a ✓ badge on the chip's corner). */
+  | { player: { name: string; color: string; done?: boolean } }
   /** An open seat. */
   | { player: null };
 
@@ -26,13 +28,32 @@ export function PlayerChip({ player }: PlayerChipProps) {
     );
   }
   return (
-    <IdentityScope color={player.color}>
-      <Avatar name={player.name} initials={player.name.slice(0, 1).toUpperCase()} size="sm" variant="outline" />
-    </IdentityScope>
+    <span {...stylex.props(styles.chip)}>
+      <IdentityScope color={player.color}>
+        <Avatar
+          name={player.done ? `${player.name}, done` : player.name}
+          initials={player.name.slice(0, 1).toUpperCase()}
+          size="sm"
+          variant="outline"
+        />
+      </IdentityScope>
+      {player.done && <img src={doneBadge} alt="" width={13} height={13} data-testid="chip-done" {...stylex.props(styles.badge)} />}
+    </span>
   );
 }
 
 const styles = stylex.create({
+  chip: {
+    position: 'relative',
+    display: 'inline-flex',
+    flexShrink: 0,
+  },
+  badge: {
+    position: 'absolute',
+    right: '-4px',
+    bottom: '-4px',
+    pointerEvents: 'none',
+  },
   open: {
     boxSizing: 'border-box',
     display: 'inline-flex',

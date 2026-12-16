@@ -9,16 +9,18 @@ import { PlayerChip } from './PlayerChip';
 
 interface PartyToolbarProps {
   /** Seated players in seat order; open seats are filled in up to the party size. */
-  players: readonly { id: string; name: string; color: string }[];
+  players: readonly { id: string; name: string; color: string; done?: boolean }[];
   onExit?: () => void;
   /** Ask before exiting: once you're in the party, leaving gives up your place in the next round. */
   confirmExit?: boolean;
   /** The top-right slot: the timer while a countdown runs. Empty otherwise, but it keeps its space. */
   timer?: ReactNode;
+  /** Between the legend and the timer: "i'm done" while coloring. */
+  action?: ReactNode;
 }
 
 /** Figma "Party Toolbar": exit, the player legend, and the timer slot. */
-export function PartyToolbar({ players, onExit, confirmExit = false, timer }: PartyToolbarProps) {
+export function PartyToolbar({ players, onExit, confirmExit = false, timer, action }: PartyToolbarProps) {
   const openSeats = Math.max(0, RULES.maxPlayers - players.length);
   const [confirming, setConfirming] = useState(false);
   return (
@@ -34,6 +36,7 @@ export function PartyToolbar({ players, onExit, confirmExit = false, timer }: Pa
         ))}
         {openSeats > 0 && <span {...stylex.props(styles.visuallyHidden)}>{`${openSeats} open ${openSeats === 1 ? 'seat' : 'seats'}`}</span>}
       </div>
+      {action}
       <div {...stylex.props(styles.timerSlot)}>{timer}</div>
     </div>
   );

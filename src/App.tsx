@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ToastRegion } from 'themis-ds';
 
-import { PartyToolbar } from './components/PartyToolbar';
 import { seatedPlayers } from './crew';
 import { identityColor, type IdentityColorId } from './identity';
 import { createSimulatedParty, type SimulatedParty } from './party';
 import { usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
+import { ColoringScreen } from './screens/ColoringScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { PickScreen } from './screens/PickScreen';
-import { PartyScreen } from './screens/PartyScreen';
 import { PartySetupScreen, type SetupMode } from './screens/PartySetupScreen';
 import { WaitingScreen } from './screens/WaitingScreen';
 
@@ -106,11 +105,7 @@ function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => voi
   } else if (phase.kind === 'picking' && phase.pickerId === me) {
     screen = <PickScreen connection={party.connection} onExit={onExit} />;
   } else if (phase.kind === 'coloring' && me in phase.round.participants) {
-    screen = (
-      <PartyScreen top={<PartyToolbar players={seatedPlayers(state)} onExit={onExit} confirmExit />}>
-        <p>Coloring: built in a later step.</p>
-      </PartyScreen>
-    );
+    screen = <ColoringScreen connection={party.connection} onExit={onExit} />;
   } else {
     screen = <WaitingScreen connection={party.connection} onExit={onExit} />;
   }
