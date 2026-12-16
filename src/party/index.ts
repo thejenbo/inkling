@@ -1,6 +1,6 @@
 export * from './types';
 export { RULES } from './rules';
-export { activeParticipants, currentPicker, isMinuteOffered, lobbyPlayers } from './engine';
+export { activeParticipants, currentPicker, galleryGateOpensAt, isMinuteOffered, lobbyPlayers } from './engine';
 export { isForPlayer, type PartyConnection } from './connection';
 export { PLACEHOLDER_PAGES } from './pages';
 export { createSimulatedParty, type SimulatedParty, type SimulatedPartyOptions } from './simulation/host';

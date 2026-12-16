@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { PartyToolbar } from './components/PartyToolbar';
+import { seatedPlayers } from './crew';
 import { identityColor, type IdentityColorId } from './identity';
-import { createSimulatedParty, type PartyState, type SimulatedParty } from './party';
+import { createSimulatedParty, type SimulatedParty } from './party';
 import { usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
+import { LobbyScreen } from './screens/LobbyScreen';
 import { PartyScreen } from './screens/PartyScreen';
 import { PartySetupScreen, type SetupMode } from './screens/PartySetupScreen';
 
@@ -48,7 +50,7 @@ export function App() {
     setJoined(true);
   };
 
-  if (party && joined) return <LobbyPlaceholder party={party} onExit={leave} />;
+  if (party && joined) return <PartyView party={party} onExit={leave} />;
   if (invited && !party) return null;
   return (
     <SetupWithParty
@@ -89,20 +91,14 @@ function JoinSetup(props: {
   return <PartySetupScreen mode={mode} savedName={props.profile.name} savedColor={props.profile.color} onSubmit={props.onSubmit} onExit={props.onExit} />;
 }
 
-/** Players in their seats, in seat order, for the top bar. */
-function seatedPlayers(state: PartyState) {
-  return state.seats.flatMap((seat) => {
-    const p = seat && seat.releasedAt === null ? state.players[seat.playerId] : undefined;
-    return p ? [{ id: p.id, name: p.name, color: p.color }] : [];
-  });
-}
-
-/** Stand-in until the lobby screen is built: the top bar with the live crew. */
-function LobbyPlaceholder({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
+/** Routes by phase. Screens after the lobby are built in later steps. */
+function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
   const state = usePartyState(party.connection);
+  const inviteUrl = `${location.origin}${location.pathname}?invite=${state.id}`;
+  if (state.phase.kind === 'lobby') return <LobbyScreen connection={party.connection} inviteUrl={inviteUrl} onExit={onExit} />;
   return (
     <PartyScreen top={<PartyToolbar players={seatedPlayers(state)} onExit={onExit} />}>
-      <p>Lobby: built in the next step.</p>
+      <p>Page picking: built in a later step.</p>
     </PartyScreen>
   );
 }

@@ -14,6 +14,10 @@ export default defineConfig({
     // same CSS variables Themis compiled into its stylesheet, and follow the active theme.
     stylex.vite({
       dev: process.env.NODE_ENV !== 'production',
+      // Keep style keys in the same form as Themis's compiled styles (`kWkggS`, not `backgroundColor-kWkggS`). Otherwise
+      // in dev a style Inkling passes to a Themis component (such as Button's `disabledXstyle`) can't replace Themis's
+      // own value for the same property, and both classes end up on the element.
+      debug: false,
       useCSSLayers: true,
       unstable_moduleResolution: { type: 'commonJS', rootDir: dirname },
     }),

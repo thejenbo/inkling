@@ -24,9 +24,18 @@ export function isIdentityColorId(value: unknown): value is IdentityColorId {
   return IDENTITY_COLORS.some((c) => c.id === value);
 }
 
-/** The color preselected for each seat when nothing is saved, as in the Figma frames (red, green, purple, blue). */
+/**
+ * The color preselected when nothing is saved: the seat's color from the Figma frames (red, green, purple, blue), or,
+ * if someone already has it, the next of those that nobody has. Players may still pick a taken color themselves
+ * (spec: two players may share a color); the default just doesn't start them on one.
+ */
 const SEAT_DEFAULTS: readonly IdentityColorId[] = ['red', 'green', 'purple', 'blue'];
 
-export function defaultColorForSeat(seat: number): IdentityColorId {
+export function defaultColorForSeat(seat: number, takenColors: readonly string[] = []): IdentityColorId {
+  const taken = new Set(takenColors.map((c) => c.toLowerCase()));
+  for (let i = 0; i < SEAT_DEFAULTS.length; i++) {
+    const id = SEAT_DEFAULTS[(seat + i) % SEAT_DEFAULTS.length]!;
+    if (!taken.has(identityColor(id))) return id;
+  }
   return SEAT_DEFAULTS[seat % SEAT_DEFAULTS.length]!;
 }
