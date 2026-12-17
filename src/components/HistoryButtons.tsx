@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import type { Ref } from 'react';
 import { IconButton } from 'themis-ds';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
@@ -7,6 +8,7 @@ import redoDoodle from '../assets/doodles/redo.svg';
 import undoDoodle from '../assets/doodles/undo.svg';
 
 interface HistoryButtonsProps {
+  ref?: Ref<HTMLDivElement>;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -14,9 +16,9 @@ interface HistoryButtonsProps {
 }
 
 /** Figma "IconButton Mutation" ×2: Themis outline icon buttons with a doodle and a small label under it. */
-export function HistoryButtons({ canUndo, canRedo, onUndo, onRedo }: HistoryButtonsProps) {
+export function HistoryButtons({ ref, canUndo, canRedo, onUndo, onRedo }: HistoryButtonsProps) {
   return (
-    <div {...stylex.props(styles.row)}>
+    <div ref={ref} {...stylex.props(styles.row)}>
       <IconButton aria-label="Undo" variant="outline" isDisabled={!canUndo} onPress={onUndo} data-testid="undo">
         <span {...stylex.props(styles.content)}>
           <Doodle src={undoDoodle} />
@@ -35,7 +37,7 @@ export function HistoryButtons({ canUndo, canRedo, onUndo, onRedo }: HistoryButt
 
 /** Drawn as a mask in the text color, so the doodle follows Themis's enabled and disabled colors. */
 function Doodle({ src }: { src: string }) {
-  return <span {...stylex.props(styles.doodle)} style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />;
+  return <span {...stylex.props(styles.doodle)} style={{ maskImage: `url("${src}")`, WebkitMaskImage: `url("${src}")` }} />;
 }
 
 const styles = stylex.create({

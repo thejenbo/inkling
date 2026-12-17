@@ -3,19 +3,28 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, parseColor } from 'react-aria-components';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
+import { font } from 'themis-ds/tokens/typography.stylex';
 
+import { Button as AriaButton } from 'react-aria-components';
+
+import { ButtonPicture } from '../components/ButtonPicture';
 import { ColorControls } from '../components/ColorControls';
+import { type TourTargets, useColoringTour } from '../components/ColoringTour';
 import { DoneToggle } from '../components/DoneToggle';
+import { HelpButton } from '../components/HelpButton';
 import { HistoryButtons } from '../components/HistoryButtons';
 import { PageCanvas } from '../components/PageCanvas';
 import { PartyToolbar } from '../components/PartyToolbar';
 import { RecentColors } from '../components/RecentColors';
+import { StillThereModal } from '../components/StillThereModal';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
-import { type Fill, PLACEHOLDER_PAGES, type PartyConnection, RULES, type RegionId } from '../party';
+import { useRoundToasts } from '../hooks/useRoundToasts';
+import { activeParticipants, type Fill, PLACEHOLDER_PAGES, type PartyConnection, RULES, type RegionId, type Round } from '../party';
 import { usePartyState } from '../party/react';
 import { STAND_IN_ART } from '../pages/standIns';
+import { ToastLine } from '../toastLine';
 
 /** One step of undo history: a shape and what it held before and after. */
 interface Change {
@@ -25,6 +34,17 @@ interface Change {
 }
 
 const MAX_RECENT = 4;
+
+/** What happens next once "i'm done" commits, for its toast (Figma: the three "You’re marked done" toasts). */
+function doneMessage(round: Round, me: string, now: number): string {
+  const active = activeParticipants(round);
+  const others = active.filter((p) => p.playerId !== me);
+  if (others.every((p) => p.done)) return 'You’re marked done. Hang tight - the reveal will begin in a few seconds!';
+  const doneAfter = active.filter((p) => p.done || p.playerId === me).length;
+  const wrapUpNext = !round.countdown && doneAfter >= Math.ceil(active.length / 2) && now >= round.startedAt + RULES.earliestWrapUpMs;
+  if (wrapUpNext) return 'You’re marked done. The wrap-up counter will begin in a few seconds!';
+  return 'You’re marked done. Feel free to color til the round is over!';
+}
 
 /**
  * The coloring round: the page, the color panel, recent colors, undo and redo, and "i'm done". Fills, color changes,
@@ -49,6 +69,30 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
   useEffect(() => () => clearTimeout(graceTimer.current ?? undefined), []);
 
   const msLeft = useCountdown(connection, round?.countdown?.endsAt ?? null);
+
+  // The round's toasts, one at a time, waiting while the tour runs.
+  const [line] = useState(() => new ToastLine());
+  useEffect(() => () => line.clear(), [line]);
+  const { minuteOffered } = useRoundToasts({ connection, line, doneIsPending: grace });
+
+  const targets: TourTargets = {
+    panel: useRef<HTMLDivElement>(null),
+    page: useRef<HTMLDivElement>(null),
+    recents: useRef<HTMLDivElement>(null),
+    history: useRef<HTMLDivElement>(null),
+    toolbar: useRef<HTMLDivElement>(null),
+    help: useRef<HTMLButtonElement>(null),
+  };
+  const tour = useColoringTour(targets);
+  useEffect(() => line.hold(tour.active), [line, tour.active]);
+  // The +1:00 offer can't wait: it ends the tour (spec: First-time tour).
+  const endTour = tour.end;
+  useEffect(() => {
+    if (minuteOffered && tour.active) endTour();
+  }, [minuteOffered, tour.active, endTour]);
+
+  // The done toast's picture of the button acts like the button; it calls the latest toggle.
+  const toggleDoneRef = useRef<(on: boolean) => void>(() => {});
 
   const players = useMemo(
     () => seatedPlayers(state).map((p) => ({ ...p, done: round?.participants[p.id]?.done ?? false })),
@@ -76,6 +120,7 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
     paint(regionId, after, 'fill');
     setUndoStack((s) => [...s, { regionId, before, after }]);
     setRedoStack([]);
+    tour.notify('fill');
   };
 
   const undo = () => {
@@ -92,6 +137,7 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
     paint(last.regionId, last.after, 'redo');
     setRedoStack((s) => s.slice(0, -1));
     setUndoStack((s) => [...s, last]);
+    tour.notify('redo');
   };
 
   /** A new current color. The one it replaces goes to recents if it was used for a fill. */
@@ -106,25 +152,48 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
   };
 
   const toggleDone = (on: boolean) => {
+    // On the crew tip, the button is only being shown off.
+    if (tour.onCrewTip) return tour.notify('done');
     if (grace) {
       // Taken back inside the grace period: nothing was sent, so nothing to undo.
       clearTimeout(graceTimer.current ?? undefined);
       setGrace(false);
+      line.remove('done');
     } else if (committedDone) {
       void connection.send({ type: 'takeBackDone' });
     } else if (on) {
       setGrace(true);
+      line.push('done', 'button', {
+        description: doneMessage(round, me, connection.serverNow()),
+        timeout: RULES.doneGraceMs,
+        showTimer: true,
+        children: (
+          <span {...stylex.props(styles.undoHint)}>
+            Tap
+            <AriaButton aria-label="done, tap to undo" onPress={() => toggleDoneRef.current(false)} {...stylex.props(styles.pictureButton)}>
+              <ButtonPicture done />
+            </AriaButton>
+            to undo.
+          </span>
+        ),
+      });
       graceTimer.current = setTimeout(() => {
+        line.remove('done');
         void connection.send({ type: 'markDone' }).finally(() => setGrace(false));
       }, RULES.doneGraceMs);
     }
   };
+  toggleDoneRef.current = toggleDone;
+
+  const stillThere = mine.nudgedAt !== null && !mine.idle && !mine.done;
 
   return (
     <div {...stylex.props(styles.screen)} data-testid="coloring">
       <div {...stylex.props(styles.stage)}>
         <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} />
-        <div {...stylex.props(styles.top)}>
+        {/* What the "Fill a shape" tip highlights: the page between the top bar and the tools. */}
+        <div ref={targets.page} {...stylex.props(styles.pageTarget)} aria-hidden="true" />
+        <div ref={targets.toolbar} {...stylex.props(styles.top)}>
           <PartyToolbar
             players={players}
             onExit={onExit}
@@ -135,16 +204,35 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
         </div>
         <div {...stylex.props(styles.recents)}>
           <RecentColors
+            ref={targets.recents}
+            onOpenChange={(open) => tour.notify(open ? 'recents-open' : 'recents-closed')}
             current={hex}
             recent={recent}
             onPick={(c) => switchColor(parseColor(c).toFormat('hsb'))}
           />
         </div>
-        <div {...stylex.props(styles.history)}>
-          <HistoryButtons canUndo={undoStack.length > 0} canRedo={redoStack.length > 0} onUndo={undo} onRedo={redo} />
+        <div {...stylex.props(styles.tools)}>
+          <HelpButton ref={targets.help} onPress={tour.start} pulse={tour.pulseHelp} />
+          <HistoryButtons
+            ref={targets.history}
+            canUndo={undoStack.length > 0}
+            canRedo={redoStack.length > 0}
+            onUndo={undo}
+            onRedo={redo}
+          />
         </div>
       </div>
-      <ColorControls value={current} onChange={setCurrent} onChangeEnd={switchColor} />
+      <ColorControls
+        ref={targets.panel}
+        value={current}
+        onChange={setCurrent}
+        onChangeEnd={(c, control) => {
+          switchColor(c);
+          tour.notify(control);
+        }}
+      />
+      {tour.element}
+      <StillThereModal isOpen={stillThere} onAnswer={() => void connection.send({ type: 'stillHere' })} />
     </div>
   );
 }
@@ -181,9 +269,34 @@ const styles = stylex.create({
     left: 0,
     bottom: spacing.md,
   },
-  history: {
+  // Help sits above undo and redo, at the right edge (Figma), 8px above them (spec: Help button).
+  tools: {
     position: 'absolute',
     right: spacing.md,
     bottom: spacing.md,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: spacing.xs,
+  },
+  pageTarget: {
+    position: 'absolute',
+    insetInline: 0,
+    top: 'calc(env(safe-area-inset-top) + 56px)',
+    bottom: '87px',
+    pointerEvents: 'none',
+  },
+  undoHint: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    fontSize: font.sizeCaption,
+    lineHeight: font.lineHeightCaption,
+  },
+  pictureButton: {
+    padding: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    cursor: 'pointer',
+    WebkitTapHighlightColor: 'transparent',
   },
 });

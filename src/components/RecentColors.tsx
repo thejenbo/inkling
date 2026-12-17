@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { type Ref, useState } from 'react';
 import { Button } from 'react-aria-components';
 import { ColorPickerSwatch, ColorSwatch } from 'themis-ds';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
@@ -13,17 +13,20 @@ interface RecentColorsProps {
   /** Colors used before, newest first, without the current one. */
   recent: readonly string[];
   onPick: (color: string) => void;
+  /** The strip slid out or back (the tour watches for it). */
+  onOpenChange?: (open: boolean) => void;
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
  * Figma "Recent Color Swatches": a strip on the left edge. Closed, it shows the current color; the handle slides it
  * out to show the colors used before, newest nearest the handle.
  */
-export function RecentColors({ current, recent, onPick }: RecentColorsProps) {
+export function RecentColors({ ref, current, recent, onPick, onOpenChange }: RecentColorsProps) {
   const [open, setOpen] = useState(false);
   const shown = open ? recent : [];
   return (
-    <div {...stylex.props(styles.root)} data-testid="recent-colors">
+    <div ref={ref} {...stylex.props(styles.root)} data-testid="recent-colors">
       <div {...stylex.props(styles.strip)} id="recent-colors-strip">
         <span {...stylex.props(styles.swatch)}>
           <ColorSwatch color={current} size="large" variant="outline" aria-label="Current color" />
@@ -43,7 +46,10 @@ export function RecentColors({ current, recent, onPick }: RecentColorsProps) {
         aria-label={open ? 'Hide recent colors' : 'Show recent colors'}
         aria-expanded={open}
         aria-controls="recent-colors-strip"
-        onPress={() => setOpen((o) => !o)}
+        onPress={() => {
+          setOpen(!open);
+          onOpenChange?.(!open);
+        }}
         data-testid="recent-colors-handle"
         {...stylex.props(styles.handle)}
       >
