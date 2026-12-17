@@ -394,6 +394,29 @@ describe('reveal', () => {
     ]);
   });
 
+  it('starts the between-rounds idle clock when the round ends, not at the last thing someone did', () => {
+    // A long round: A is done early, E joins mid-round and waits, B and C color for 12 minutes.
+    const h = party(['a', 'b', 'c']);
+    h.startColoring();
+    h.paint('a');
+    h.send('a', { type: 'markDone' });
+    h.send('e', { type: 'join', name: 'E', color: 'pink' });
+    for (let t = 0; t < 4; t++) {
+      h.wait(3 * 60_000);
+      h.paint('b');
+      h.paint('c');
+    }
+    h.send('b', { type: 'markDone' });
+    h.send('c', { type: 'markDone' });
+    h.phase('lobby');
+    h.wait(1_000);
+    expect(h.state.players.a?.status).toBe('present');
+    expect(h.state.players.e?.status).toBe('present');
+    h.wait(RULES.outsideRoundIdleMs);
+    expect(h.state.players.a?.status).toBe('idle');
+    expect(h.state.players.e?.status).toBe('idle');
+  });
+
   it('lets late joiners watch but not react', () => {
     const h = revealing();
     expect(h.state.players.e?.location).toBe('lobby');

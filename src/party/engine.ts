@@ -730,6 +730,10 @@ function endRound(d: Draft, reason: 'time' | 'everyone-done' | 'nobody-active') 
     reactions: Object.fromEntries(pageOwners.map((id) => [id, []])),
   };
 
+  // The between-rounds idle clock starts now for everyone, not at the last thing they did: a player who was done
+  // early, or who waited out the round in the lobby, would otherwise time out the moment it ends.
+  for (const p of Object.values(s.players)) if (p.status === 'present') p.lastInteractionAt = now;
+
   // Each player goes through the reveal at their own pace. With no pages to show, straight back to the lobby.
   for (const id of players) {
     const p = s.players[id]!;

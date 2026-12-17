@@ -4,7 +4,7 @@ import { ToastRegion } from 'themis-ds';
 import { seatedPlayers } from './crew';
 import { identityColor, type IdentityColorId } from './identity';
 import { createSimulatedParty, type SimulatedParty } from './party';
-import { usePartyState } from './party/react';
+import { usePartyEvents, usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
 import { ColoringScreen } from './screens/ColoringScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
@@ -101,10 +101,29 @@ function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => voi
   const phase = state.phase;
   const inviteUrl = `${location.origin}${location.pathname}?invite=${state.id}`;
   const where = state.players[me]?.location;
+
+  // Players who waited out a round in the lobby (they joined mid-round) watch its reveal too, without reacting
+  // (spec: Leaving, rejoining and the next round). Only this phone knows: the party still counts them as in the
+  // lobby, so they never hold up the next round. Watching ends when they continue, or when the next round starts.
+  const [watchRound, setWatchRound] = useState<number | null>(null);
+  usePartyEvents(party.connection, (e) => {
+    if (e.type === 'roundEnded') setWatchRound(e.round);
+  });
+  const last = state.lastRound;
+  const watching =
+    watchRound !== null &&
+    last?.number === watchRound &&
+    !last.players.includes(me) &&
+    last.pages.length > 0 &&
+    where === 'lobby' &&
+    phase.kind === 'lobby';
+
   let screen;
   // The reveal and the gallery go at each player's own pace, whatever the party has moved on to.
   if (where === 'reveal' || where === 'gallery') {
     screen = <RevealScreen connection={party.connection} onExit={onExit} />;
+  } else if (watching) {
+    screen = <RevealScreen connection={party.connection} onExit={onExit} onWatchDone={() => setWatchRound(null)} />;
   } else if (phase.kind === 'lobby') {
     screen = <LobbyScreen connection={party.connection} inviteUrl={inviteUrl} onExit={onExit} />;
   } else if (phase.kind === 'picking' && phase.pickerId === me) {

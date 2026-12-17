@@ -22,6 +22,11 @@ import { inkling } from '../tokens/inkling.stylex';
 interface RevealScreenProps {
   connection: PartyConnection;
   onExit: () => void;
+  /**
+   * Watching a round you didn't color (you joined mid-round and waited in the lobby): no stickers, and the party
+   * isn't told you're here. "Continue the party" (or the toast's "join") calls this to go back to the lobby view.
+   */
+  onWatchDone?: () => void;
 }
 
 /**
@@ -29,8 +34,10 @@ interface RevealScreenProps {
  * own pace; nothing moves on by itself. Players who colored can put stickers on each page until they reach the
  * gallery (they can still swipe back to look). "Continue the party" takes them to the lobby whenever they like; once
  * the next round's 10-second countdown starts, the button counts it down and a toast offers to join.
+ *
+ * Players who joined mid-round watch it the same way, without the react button.
  */
-export function RevealScreen({ connection, onExit }: RevealScreenProps) {
+export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenProps) {
   const state = usePartyState(connection);
   const me = connection.me;
   const myPlayer = state.players[me];
@@ -74,7 +81,8 @@ export function RevealScreen({ connection, onExit }: RevealScreenProps) {
     if (el && el.clientWidth > 0) setCurrent(Math.round(el.scrollLeft / el.clientWidth));
   };
 
-  const continueParty = () => void connection.send({ type: 'playAgain' });
+  // Watchers are already in the lobby as far as the party knows; they only leave the reveal on this phone.
+  const continueParty = () => (onWatchDone ? onWatchDone() : void connection.send({ type: 'playAgain' }));
 
   // The next round's countdown, if one is running: the button counts it down, and a toast offers to join.
   const countdownEndsAt = state.phase.kind === 'lobby' ? state.phase.countdownEndsAt : null;
