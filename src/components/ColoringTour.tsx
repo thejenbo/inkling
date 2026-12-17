@@ -101,8 +101,11 @@ const FILL_ADVANCE_MS = 500;
  * The first-time tour of the coloring page (spec: First-time tour, Help button). Offered once, by the "Want a quick
  * tour?" dialog; the help button starts it again. Everything done during it is real.
  */
-export function useColoringTour(targets: TourTargets) {
-  const [state, setState] = useState<TourState>(() => (localStorage.getItem(SEEN_KEY) ? { kind: 'off' } : { kind: 'welcome' }));
+export function useColoringTour(targets: TourTargets, { welcome }: { welcome?: boolean } = {}) {
+  // By default the welcome shows on this browser's first coloring page; a scenario can say otherwise.
+  const [state, setState] = useState<TourState>(() =>
+    (welcome ?? !localStorage.getItem(SEEN_KEY)) ? { kind: 'welcome' } : { kind: 'off' },
+  );
   const [caption, setCaption] = useState(false);
   // What the player has tried on the current tip. A ref, so signals that arrive together all count.
   const tried = useRef(new Set<TourSignal>());

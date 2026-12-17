@@ -50,7 +50,16 @@ function doneMessage(round: Round, me: string, now: number): string {
  * The coloring round: the page, the color panel, recent colors, undo and redo, and "i'm done". Fills, color changes,
  * undo and redo are sent to the party as they happen; "i'm done" waits out a grace period on the phone first.
  */
-export function ColoringScreen({ connection, onExit }: { connection: PartyConnection; onExit: () => void }) {
+export function ColoringScreen({
+  connection,
+  onExit,
+  tourWelcome,
+}: {
+  connection: PartyConnection;
+  onExit: () => void;
+  /** Offer the first-time tour. By default, only if this browser hasn't seen it (scenarios decide for themselves). */
+  tourWelcome?: boolean;
+}) {
   const state = usePartyState(connection);
   const me = connection.me;
   const round = state.phase.kind === 'coloring' ? state.phase.round : null;
@@ -83,7 +92,7 @@ export function ColoringScreen({ connection, onExit }: { connection: PartyConnec
     toolbar: useRef<HTMLDivElement>(null),
     help: useRef<HTMLButtonElement>(null),
   };
-  const tour = useColoringTour(targets);
+  const tour = useColoringTour(targets, { welcome: tourWelcome });
   useEffect(() => line.hold(tour.active), [line, tour.active]);
   // The +1:00 offer can't wait: it ends the tour (spec: First-time tour).
   const endTour = tour.end;

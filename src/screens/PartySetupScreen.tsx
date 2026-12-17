@@ -4,6 +4,7 @@ import { TextInput } from 'themis-ds';
 
 import { ColorPicker } from '../components/ColorPicker';
 import { HowItWorks } from '../components/HowItWorks';
+import { ScenarioMenu } from '../components/ScenarioMenu';
 import { NameSplotch, splotchForSeat } from '../components/NameSplotch';
 import { PartyButton } from '../components/PartyButton';
 import { PartyCard } from '../components/PartyCard';
@@ -23,6 +24,8 @@ interface PartySetupScreenProps {
   /** Saved details from an earlier party, prefilled quietly. */
   savedName: string;
   savedColor: IdentityColorId | null;
+  /** `?demo`: the "try a scenario" menu under the form. */
+  demo?: boolean;
   onSubmit: (details: { name: string; color: IdentityColorId }) => void;
   onExit: () => void;
 }
@@ -31,7 +34,7 @@ interface PartySetupScreenProps {
  * Figma "Party Setup Page": pick a name and a color, then start (creator) or join (invited) the party. The button
  * stays disabled until there's a name. Doubles as the entry screen, so the "how does this work?" link lives here.
  */
-export function PartySetupScreen({ mode, savedName, savedColor, onSubmit, onExit }: PartySetupScreenProps) {
+export function PartySetupScreen({ mode, savedName, savedColor, demo = false, onSubmit, onExit }: PartySetupScreenProps) {
   const seat = mode.kind === 'join' ? mode.players.length : 0;
   const [name, setName] = useState(savedName);
   const [colorId, setColorId] = useState<IdentityColorId>(
@@ -79,6 +82,7 @@ export function PartySetupScreen({ mode, savedName, savedColor, onSubmit, onExit
       </PartyCard>
 
       <HowItWorks />
+      {demo && <ScenarioMenu />}
     </PartyScreen>
   );
 }

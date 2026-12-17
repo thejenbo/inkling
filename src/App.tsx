@@ -6,6 +6,7 @@ import { identityColor, type IdentityColorId } from './identity';
 import { createSimulatedParty, type SimulatedParty } from './party';
 import { usePartyEvents, usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
+import { findScenario, startScenario } from './scenarios';
 import { ColoringScreen } from './screens/ColoringScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { PickScreen } from './screens/PickScreen';
@@ -15,13 +16,39 @@ import { WaitingScreen } from './screens/WaitingScreen';
 
 /**
  * The simulated party prototype. A plain link starts a new party; `?invite` opens a friend's party link instead
- * (a pretend player created it), to try the joiner's side.
+ * (a pretend player created it), to try the joiner's side. `?demo` adds a "try a scenario" menu to the entry screen,
+ * and `?scenario=<name>` opens straight into one (spec: Prototype: demo mode and testing).
  */
 export function App() {
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [invited, setInvited] = useState(() => new URLSearchParams(location.search).has('invite'));
   const [party, setParty] = useState<SimulatedParty | null>(null);
   const [joined, setJoined] = useState(false);
+  const [scenario, setScenario] = useState(() => findScenario(new URLSearchParams(location.search).get('scenario')));
+  // An unknown scenario name shows the menu, so a mistyped link still leads somewhere.
+  const [demo, setDemo] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.has('demo') || (params.has('scenario') && !scenario);
+  });
+  const [inScenario, setInScenario] = useState(false);
+
+  // A scenario: build its party, skip to the moment, show it, and play the moment a second later.
+  useEffect(() => {
+    if (!scenario) return;
+    const me = { id: profile.id, name: profile.name || 'you', color: identityColor(profile.color ?? 'red') };
+    const started = startScenario(scenario, me);
+    setParty(started.party);
+    setJoined(true);
+    setInScenario(true);
+    const timer = setTimeout(started.then, 1_000);
+    return () => {
+      clearTimeout(timer);
+      started.party.dispose();
+      started.clock.stop();
+    };
+    // Once, for the link that opened the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenario]);
 
   // A friend's party already exists before you join it: start its simulation as soon as the link opens.
   useEffect(() => {
@@ -37,7 +64,12 @@ export function App() {
     setParty(null);
     setJoined(false);
     setInvited(false);
-    history.replaceState(null, '', location.pathname);
+    // Leaving a scenario goes back to the menu of scenarios.
+    const backToMenu = inScenario || demo;
+    setInScenario(false);
+    setScenario(undefined);
+    setDemo(backToMenu);
+    history.replaceState(null, '', backToMenu ? `${location.pathname}?demo` : location.pathname);
   };
 
   const submit = ({ name, color }: { name: string; color: IdentityColorId }) => {
@@ -53,12 +85,13 @@ export function App() {
     setJoined(true);
   };
 
-  if (party && joined) return <PartyView party={party} onExit={leave} />;
-  if (invited && !party) return null;
+  if (party && joined) return <PartyView party={party} onExit={leave} tourWelcome={inScenario ? !!scenario?.tour : undefined} />;
+  if ((invited || scenario) && !party) return null;
   return (
     <SetupWithParty
       party={invited ? party : null}
       profile={profile}
+      demo={demo}
       onSubmit={submit}
       onExit={leave}
     />
@@ -67,13 +100,23 @@ export function App() {
 
 function SetupWithParty(props: {
   party: SimulatedParty | null;
+  demo: boolean;
   profile: Profile;
   onSubmit: (details: { name: string; color: IdentityColorId }) => void;
   onExit: () => void;
 }) {
-  const { party, profile, onSubmit, onExit } = props;
+  const { party, profile, demo, onSubmit, onExit } = props;
   if (!party) {
-    return <PartySetupScreen mode={{ kind: 'create' }} savedName={profile.name} savedColor={profile.color} onSubmit={onSubmit} onExit={onExit} />;
+    return (
+      <PartySetupScreen
+        mode={{ kind: 'create' }}
+        savedName={profile.name}
+        savedColor={profile.color}
+        demo={demo}
+        onSubmit={onSubmit}
+        onExit={onExit}
+      />
+    );
   }
   return <JoinSetup party={party} profile={profile} onSubmit={onSubmit} onExit={onExit} />;
 }
@@ -95,7 +138,16 @@ function JoinSetup(props: {
 }
 
 /** Routes by where you are (the reveal and gallery), then by phase and whether you're taking part in the round. */
-function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
+function PartyView({
+  party,
+  onExit,
+  tourWelcome,
+}: {
+  party: SimulatedParty;
+  onExit: () => void;
+  /** Whether the coloring page offers the first-time tour; by default, only on this browser's first coloring page. */
+  tourWelcome?: boolean;
+}) {
   const state = usePartyState(party.connection);
   const me = party.connection.me;
   const phase = state.phase;
@@ -129,7 +181,7 @@ function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => voi
   } else if (phase.kind === 'picking' && phase.pickerId === me) {
     screen = <PickScreen connection={party.connection} onExit={onExit} />;
   } else if (phase.kind === 'coloring' && me in phase.round.participants) {
-    screen = <ColoringScreen connection={party.connection} onExit={onExit} />;
+    screen = <ColoringScreen connection={party.connection} onExit={onExit} tourWelcome={tourWelcome} />;
   } else {
     screen = <WaitingScreen connection={party.connection} onExit={onExit} />;
   }
