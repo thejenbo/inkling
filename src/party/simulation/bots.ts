@@ -6,7 +6,7 @@
  * Planned times are remembered per round, so re-planning after every change doesn't keep pushing actions back.
  */
 import { currentPicker, galleryGateOpensAt, isMinuteOffered, lobbyPlayers } from '../engine';
-import { RULES } from '../rules';
+import { RULES, STICKERS, type Sticker } from '../rules';
 import type { Command, Guest, Page, PartyState } from '../types';
 import { hashSeed, seededRandom } from './random';
 
@@ -35,8 +35,6 @@ export interface BotPlan {
   make: () => Command;
 }
 
-/** PLACEHOLDER stickers until the reaction set is designed. */
-const STICKERS = ['heart', 'sparkle', 'wow', 'laugh', 'flower'];
 
 export class Bot {
   readonly id: string;
@@ -168,7 +166,7 @@ export class Bot {
     return plans;
   }
 
-  private sticker(): string {
+  private sticker(): Sticker {
     return STICKERS[Math.floor(this.random() * STICKERS.length)]!;
   }
 

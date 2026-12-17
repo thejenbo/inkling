@@ -374,11 +374,24 @@ describe('reveal', () => {
   it('lets people who colored react to any page, back and forth, until they reach the gallery', () => {
     const h = revealing();
     expect(h.send('b', { type: 'react', pageOwnerId: 'c', sticker: 'heart' })).toEqual({ ok: true });
-    expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'wow' })).toEqual({ ok: true });
-    expect(h.send('b', { type: 'react', pageOwnerId: 'b', sticker: 'wow' })).toEqual({ ok: false, reason: 'not-allowed' });
+    expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'star' })).toEqual({ ok: true });
+    expect(h.send('b', { type: 'react', pageOwnerId: 'b', sticker: 'star' })).toEqual({ ok: false, reason: 'not-allowed' });
     h.send('b', { type: 'seeGallery' });
     expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'heart' })).toEqual({ ok: false, reason: 'not-allowed' });
     expect(h.state.lastRound?.reactions.a).toHaveLength(1);
+  });
+
+  it('takes each sticker once per person per page, and only the four stickers', () => {
+    const h = revealing();
+    expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'heart' })).toEqual({ ok: true });
+    expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'heart' })).toEqual({ ok: false, reason: 'not-allowed' });
+    expect(h.send('c', { type: 'react', pageOwnerId: 'a', sticker: 'heart' })).toEqual({ ok: true });
+    expect(h.send('b', { type: 'react', pageOwnerId: 'c', sticker: 'heart' })).toEqual({ ok: true });
+    expect(h.send('b', { type: 'react', pageOwnerId: 'a', sticker: 'wow' })).toEqual({ ok: false, reason: 'not-allowed' });
+    expect(h.state.lastRound?.reactions.a.map((r) => [r.from, r.sticker])).toEqual([
+      ['b', 'heart'],
+      ['c', 'heart'],
+    ]);
   });
 
   it('lets late joiners watch but not react', () => {

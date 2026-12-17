@@ -32,3 +32,7 @@ export const RULES = {
   // Client-side only: "I'm done" stays on the phone this long before it's sent (spec: "I'm done").
   doneGraceMs: 10_000,
 } as const;
+
+/** Figma "Reaction Stickers", in the reaction menu's order. Each player can send each one once per page. */
+export const STICKERS = ['heart', 'party', 'star', 'skull'] as const;
+export type Sticker = (typeof STICKERS)[number];

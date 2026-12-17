@@ -9,7 +9,7 @@
  *
  * Time and randomness come in through the context, never from globals, which keeps every rule testable.
  */
-import { RULES } from './rules';
+import { RULES, STICKERS } from './rules';
 import type {
   CategoryTab,
   Command,
@@ -747,7 +747,9 @@ function react(d: Draft, from: PlayerId, pageOwnerId: PlayerId, sticker: string)
   // and the gallery has no reactions.
   if (!last || !last.players.includes(from) || d.s.players[from]!.location !== 'reveal') return reject('not-allowed');
   const reactions = last.reactions[pageOwnerId];
-  if (!reactions) return reject('not-allowed');
+  if (!reactions || !(STICKERS as readonly string[]).includes(sticker)) return reject('not-allowed');
+  // One of each sticker per person per page: a stack shows who sent it, not how many times.
+  if (reactions.some((r) => r.from === from && r.sticker === sticker)) return reject('not-allowed');
   reactions.push({ from, sticker, at: d.now });
   d.events.push({ type: 'reaction', pageOwnerId, from, sticker });
   return ok;

@@ -9,6 +9,7 @@ import { loadProfile, type Profile, saveProfile } from './profile';
 import { ColoringScreen } from './screens/ColoringScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { PickScreen } from './screens/PickScreen';
+import { RevealScreen } from './screens/RevealScreen';
 import { PartySetupScreen, type SetupMode } from './screens/PartySetupScreen';
 import { WaitingScreen } from './screens/WaitingScreen';
 
@@ -93,14 +94,18 @@ function JoinSetup(props: {
   return <PartySetupScreen mode={mode} savedName={props.profile.name} savedColor={props.profile.color} onSubmit={props.onSubmit} onExit={props.onExit} />;
 }
 
-/** Routes by phase, and by whether you're taking part in the current round. */
+/** Routes by where you are (the reveal and gallery), then by phase and whether you're taking part in the round. */
 function PartyView({ party, onExit }: { party: SimulatedParty; onExit: () => void }) {
   const state = usePartyState(party.connection);
   const me = party.connection.me;
   const phase = state.phase;
   const inviteUrl = `${location.origin}${location.pathname}?invite=${state.id}`;
+  const where = state.players[me]?.location;
   let screen;
-  if (phase.kind === 'lobby') {
+  // The reveal and the gallery go at each player's own pace, whatever the party has moved on to.
+  if (where === 'reveal' || where === 'gallery') {
+    screen = <RevealScreen connection={party.connection} onExit={onExit} />;
+  } else if (phase.kind === 'lobby') {
     screen = <LobbyScreen connection={party.connection} inviteUrl={inviteUrl} onExit={onExit} />;
   } else if (phase.kind === 'picking' && phase.pickerId === me) {
     screen = <PickScreen connection={party.connection} onExit={onExit} />;
