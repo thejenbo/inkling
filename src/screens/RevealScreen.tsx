@@ -1,0 +1,325 @@
+import * as stylex from '@stylexjs/stylex';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { spacing } from 'themis-ds/tokens/spacing.stylex';
+
+import { Gallery, type GalleryPage } from '../components/Gallery';
+import { splotchForSeat } from '../components/NameSplotch';
+import { PagePicture } from '../components/PagePicture';
+import { PartyButton } from '../components/PartyButton';
+import { PartyToolbar } from '../components/PartyToolbar';
+import { RevealSlide } from '../components/RevealSlide';
+import { type Slide, SlideIndicators } from '../components/SlideIndicators';
+import type { StickerSender } from '../components/StickerStack';
+import { seatedPlayers } from '../crew';
+import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
+import { secondsLeft, useCountdown } from '../hooks/useCountdown';
+import { PLACEHOLDER_PAGES, type PartyConnection, type PartyState, RULES, type Sticker, STICKERS } from '../party';
+import { usePartyEvents, usePartyState } from '../party/react';
+import { STAND_IN_ART } from '../pages/standIns';
+import { ToastLine } from '../toastLine';
+import { inkling } from '../tokens/inkling.stylex';
+
+interface RevealScreenProps {
+  connection: PartyConnection;
+  onExit: () => void;
+  /**
+   * Watching a round you didn't color (you joined mid-round and waited in the lobby): no stickers, and the party
+   * isn't told you're here. "Continue the party" (or the toast's "join") calls this to go back to the lobby view.
+   */
+  onWatchDone?: () => void;
+}
+
+/**
+ * Figma "Reveal Page": the round's pages one at a time, then all together on the gallery. Each player swipes at their
+ * own pace; nothing moves on by itself. Players who colored can put stickers on each page until they reach the
+ * gallery (they can still swipe back to look). "Continue the party" takes them to the lobby whenever they like; once
+ * the next round's 10-second countdown starts, the button counts it down and a toast offers to join.
+ *
+ * Players who joined mid-round watch it the same way, without the react button.
+ */
+export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenProps) {
+  const state = usePartyState(connection);
+  const me = connection.me;
+  const myPlayer = state.players[me];
+  const last = state.lastRound;
+  const crew = seatedPlayers(state);
+
+  const [line] = useState(() => new ToastLine());
+  // Stickers that land after this moment pop in; ones already on the pages don't.
+  const [openedAt] = useState(() => connection.serverNow());
+  useEffect(() => () => line.clear(), [line]);
+
+  const scroller = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  const pageCount = last?.pages.length ?? 0;
+  const onGallery = current === pageCount;
+
+  // Coming back to a gallery you'd already reached (a reload, a rejoin): start there.
+  const startOnGallery = useRef(myPlayer?.location === 'gallery');
+  useLayoutEffect(() => {
+    if (!startOnGallery.current || !scroller.current) return;
+    scroller.current.scrollLeft = pageCount * scroller.current.clientWidth;
+    setCurrent(pageCount);
+  }, [pageCount]);
+
+  // Reaching the gallery is the one step the party hears about: it starts your 30 s of protected gallery time.
+  const toldGallery = useRef(false);
+  useEffect(() => {
+    if (!onGallery || toldGallery.current || myPlayer?.location !== 'reveal') return;
+    toldGallery.current = true;
+    void connection.send({ type: 'seeGallery' });
+  }, [onGallery, myPlayer?.location, connection]);
+
+  const goTo = (index: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: index * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  const onScroll = () => {
+    const el = scroller.current;
+    if (el && el.clientWidth > 0) setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  // Watchers are already in the lobby as far as the party knows; they only leave the reveal on this phone.
+  const continueParty = () => (onWatchDone ? onWatchDone() : void connection.send({ type: 'playAgain' }));
+
+  // The next round's countdown, if one is running: the button counts it down, and a toast offers to join.
+  const countdownEndsAt = state.phase.kind === 'lobby' ? state.phase.countdownEndsAt : null;
+  const msLeft = useCountdown(connection, countdownEndsAt);
+  usePartyEvents(connection, (e) => {
+    if (e.type === 'lobbyCountdownStarted') {
+      line.push('next-round', 'button', {
+        description: 'Next round starting in 0:10',
+        action: { label: 'join', onAction: continueParty },
+        timeout: RULES.lobbyCountdownMs,
+        showTimer: true,
+      });
+    } else if (e.type === 'lobbyCountdownStopped') {
+      line.remove('next-round');
+    }
+  });
+
+  const pages = useMemo(() => (last ? revealPages(state, me, openedAt) : []), [state, last, me, openedAt]);
+  if (!last || !myPlayer) return null;
+
+  const canReact = last.players.includes(me) && myPlayer.location === 'reveal';
+  const slides: Slide[] = [
+    ...pages.map((p) => ({ label: p.label, color: p.ownerColor })),
+    { label: 'Everyone’s pages', color: myPlayer.color },
+  ];
+
+  return (
+    <div {...stylex.props(styles.screen)} data-testid="reveal">
+      <div {...stylex.props(styles.top)}>
+        <PartyToolbar players={crew} onExit={onExit} confirmExit />
+      </div>
+
+      <div {...stylex.props(styles.stage)}>
+        <div
+          ref={scroller}
+          onScroll={onScroll}
+          {...stylex.props(styles.scroller)}
+          aria-roledescription="carousel"
+          aria-label={`Round ${last.number} pages`}
+          tabIndex={0}
+          data-testid="reveal-scroller"
+        >
+          {pages.map((p, i) => (
+            <section
+              key={p.ownerId}
+              {...stylex.props(styles.slide)}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides.length}: ${p.label}`}
+              inert={current !== i}
+              data-testid={`reveal-slide-${i}`}
+            >
+              <div {...stylex.props(styles.slideBody)}>
+                <RevealSlide
+                  shape={p.shape}
+                  ownerName={p.ownerName}
+                  ownerColor={p.ownerColor}
+                  page={p.picture}
+                  stickers={p.stickers}
+                  react={
+                    canReact
+                      ? {
+                          pageName: p.label,
+                          sent: p.sentByMe,
+                          onReact: (sticker) => void connection.send({ type: 'react', pageOwnerId: p.ownerId, sticker }),
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+              <div {...stylex.props(styles.hue)}>
+                <HueReaction pose={HUE_REACTIONS[i % HUE_REACTIONS.length]!} />
+              </div>
+            </section>
+          ))}
+
+          <section
+            {...stylex.props(styles.slide)}
+            aria-roledescription="slide"
+            aria-label={`${slides.length} of ${slides.length}: everyone’s pages`}
+            inert={!onGallery}
+            data-testid="reveal-slide-gallery"
+          >
+            <div {...stylex.props(styles.galleryBody)}>
+              <Gallery pages={pages} onOpen={goTo} />
+            </div>
+            <div {...stylex.props(styles.bottom)}>
+              <PartyButton
+                voice="user"
+                identityColor={myPlayer.color}
+                arrow
+                fullWidth
+                onPress={continueParty}
+                data-testid="continue"
+              >
+                {msLeft === null ? 'continue the party' : `continue the party in ${secondsLeft(msLeft)}s...`}
+              </PartyButton>
+            </div>
+          </section>
+        </div>
+
+        <div {...stylex.props(styles.indicators)}>
+          <div {...stylex.props(styles.indicatorsInner)}>
+            <SlideIndicators
+              slides={slides}
+              current={Math.min(current, slides.length - 1)}
+              onSelect={goTo}
+              caption={onGallery ? 'that’s everyone!' : 'swipe to view more'}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface RevealPage extends GalleryPage {
+  ownerId: string;
+  ownerName: string;
+  ownerColor: string;
+  picture: React.ReactNode;
+  stickers: Record<Sticker, StickerSender[]>;
+  sentByMe: ReadonlySet<Sticker>;
+}
+
+/** The last round's pages in join order, with their frames, pictures and stickers, as the viewer sees them. */
+function revealPages(state: PartyState, me: string, openedAt: number): RevealPage[] {
+  const last = state.lastRound!;
+  const pageInfo = PLACEHOLDER_PAGES.find((p) => p.id === last.pageId);
+  const art = STAND_IN_ART[last.pageId];
+  return last.pages.map(({ playerId, fills }) => {
+    const owner = state.players[playerId];
+    const ownerName = owner?.name ?? 'a friend';
+    const label = playerId === me ? 'your page' : `${ownerName}’s page`;
+    const seat = state.seats.findIndex((s) => s?.playerId === playerId);
+    const shape = splotchForSeat(seat === -1 ? (owner?.joinOrder ?? 0) : seat);
+
+    const stickers = Object.fromEntries(STICKERS.map((s) => [s, [] as StickerSender[]])) as Record<Sticker, StickerSender[]>;
+    const sentByMe = new Set<Sticker>();
+    for (const r of last.reactions[playerId] ?? []) {
+      const sticker = r.sticker as Sticker;
+      if (!stickers[sticker]) continue;
+      const from = state.players[r.from];
+      stickers[sticker].push({
+        id: r.from,
+        name: r.from === me ? 'you' : (from?.name ?? 'a friend'),
+        color: from?.color ?? '',
+        fresh: r.at > openedAt,
+      });
+      if (r.from === me) sentByMe.add(sticker);
+    }
+
+    const picture = art ? (
+      <PagePicture pageId={last.pageId} art={art} fills={fills} label={`${playerId === me ? 'Your' : `${ownerName}’s`} ${pageInfo?.title ?? ''} page`} />
+    ) : null;
+    return { id: playerId, ownerId: playerId, ownerName, ownerColor: owner?.color ?? '', shape, label, page: picture, picture, stickers, sentByMe };
+  });
+}
+
+// Figma: the slide starts 16px under the top bar; the dots sit 24px under its 500px box.
+const SLIDE_TOP = 16;
+const DOTS_TOP = SLIDE_TOP + 500 + 24;
+
+const styles = stylex.create({
+  screen: {
+    boxSizing: 'border-box',
+    display: 'flex',
+    flexDirection: 'column',
+    maxWidth: '430px',
+    height: '100dvh',
+    marginInline: 'auto',
+    backgroundColor: inkling.pageBackground,
+    overflow: 'hidden',
+  },
+  // As on the other party screens: the bar under the status bar, 24px in from the sides.
+  top: {
+    display: 'flex',
+    paddingInline: spacing.md,
+    paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
+  },
+  stage: {
+    position: 'relative',
+    flexGrow: 1,
+    minHeight: 0,
+  },
+  scroller: {
+    display: 'flex',
+    height: '100%',
+    overflowX: 'auto',
+    overflowY: 'hidden',
+    scrollSnapType: 'x mandatory',
+    overscrollBehaviorX: 'contain',
+    scrollbarWidth: 'none',
+    outline: 'none',
+    '::-webkit-scrollbar': { display: 'none' },
+  },
+  slide: {
+    position: 'relative',
+    flexShrink: 0,
+    width: '100%',
+    height: '100%',
+    scrollSnapAlign: 'start',
+    scrollSnapStop: 'always',
+    overflow: 'hidden',
+  },
+  slideBody: {
+    display: 'flex',
+    justifyContent: 'center',
+    paddingTop: `${SLIDE_TOP}px`,
+  },
+  // Figma: Hue peeks up from the bottom edge, 24px in from the right.
+  hue: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: 0,
+    lineHeight: 0,
+  },
+  galleryBody: {
+    display: 'flex',
+    justifyContent: 'center',
+    // Figma: the gallery starts 32px under the top bar.
+    paddingTop: '32px',
+  },
+  bottom: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: `max(${spacing.lg}, calc(env(safe-area-inset-bottom) + 10px))`,
+  },
+  indicators: {
+    position: 'absolute',
+    top: `${DOTS_TOP}px`,
+    left: 0,
+    right: 0,
+    display: 'flex',
+    justifyContent: 'center',
+    // The space beside the dots lets swipes through to the slides.
+    pointerEvents: 'none',
+  },
+  indicatorsInner: { pointerEvents: 'auto' },
+});
