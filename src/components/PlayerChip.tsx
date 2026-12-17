@@ -7,11 +7,15 @@ import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
 import doneBadge from '../assets/doodles/done-badge.svg';
+import galleryBadge from '../assets/doodles/gallery-badge.svg';
 import { IdentityScope } from './IdentityScope';
 
 export type PlayerChipProps =
-  /** `done`: they've marked themselves done coloring (Figma: a ✓ badge on the chip's corner). */
-  | { player: { name: string; color: string; done?: boolean } }
+  /**
+   * `done`: they've marked themselves done coloring (Figma: a ✓ badge on the chip's corner). `onGallery`: in the
+   * lobby, they're still looking at the last round's pages (spec: dimmed, with a frame icon).
+   */
+  | { player: { name: string; color: string; done?: boolean; onGallery?: boolean } }
   /** An open seat. */
   | { player: null };
 
@@ -27,17 +31,18 @@ export function PlayerChip({ player }: PlayerChipProps) {
       </span>
     );
   }
+  const status = player.done ? ', done' : player.onGallery ? ', still looking at the pages' : '';
   return (
-    <span {...stylex.props(styles.chip)}>
-      <IdentityScope color={player.color}>
-        <Avatar
-          name={player.done ? `${player.name}, done` : player.name}
-          initials={player.name.slice(0, 1).toUpperCase()}
-          size="sm"
-          variant="outline"
-        />
-      </IdentityScope>
+    <span {...stylex.props(styles.chip)} data-testid={player.onGallery ? 'chip-on-gallery' : undefined}>
+      <span {...stylex.props(styles.avatar, player.onGallery && styles.dimmed)}>
+        <IdentityScope color={player.color}>
+          <Avatar name={`${player.name}${status}`} initials={player.name.slice(0, 1).toUpperCase()} size="sm" variant="outline" />
+        </IdentityScope>
+      </span>
       {player.done && <img src={doneBadge} alt="" width={13} height={13} data-testid="chip-done" {...stylex.props(styles.badge)} />}
+      {!player.done && player.onGallery && (
+        <img src={galleryBadge} alt="" width={13} height={13} {...stylex.props(styles.badge)} />
+      )}
     </span>
   );
 }
@@ -48,6 +53,9 @@ const styles = stylex.create({
     display: 'inline-flex',
     flexShrink: 0,
   },
+  // Still on the gallery: the chip fades; the badge stays crisp so it reads.
+  avatar: { display: 'inline-flex' },
+  dimmed: { opacity: 0.5 },
   badge: {
     position: 'absolute',
     right: '-4px',

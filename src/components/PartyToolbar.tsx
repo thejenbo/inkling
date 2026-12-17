@@ -9,7 +9,7 @@ import { PlayerChip } from './PlayerChip';
 
 interface PartyToolbarProps {
   /** Seated players in seat order; open seats are filled in up to the party size. */
-  players: readonly { id: string; name: string; color: string; done?: boolean }[];
+  players: readonly { id: string; name: string; color: string; done?: boolean; onGallery?: boolean }[];
   onExit?: () => void;
   /** Ask before exiting: once you're in the party, leaving gives up your place in the next round. */
   confirmExit?: boolean;

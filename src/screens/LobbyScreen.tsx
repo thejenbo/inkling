@@ -30,7 +30,11 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
   const msLeft = useCountdown(connection, countdownEndsAt);
 
   const me = state.players[connection.me];
-  const crew = seatedPlayers(state);
+  // Players from the last round still on its reveal or gallery: dimmed, with a frame, so the picker can wait.
+  const crew = seatedPlayers(state).map((p) => {
+    const where = state.players[p.id]?.location;
+    return { ...p, onGallery: !!state.lastRound?.players.includes(p.id) && (where === 'reveal' || where === 'gallery') };
+  });
   const openPlaces = RULES.maxPlayers - crew.length;
   const round = phase.kind === 'lobby' ? phase.round : 1;
   const pickerId = currentPicker(state);
@@ -43,13 +47,15 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
   const counting = msLeft !== null;
   const seconds = msLeft === null ? 0 : secondsLeft(msLeft);
 
-  const speech = counting
-    ? openPlaces === 0
+  // A full party (round 2 on, waiting on someone still on the gallery) has nobody left to invite.
+  const speech =
+    openPlaces === 0
       ? 'the crew’s all here! get ready to party!'
-      : 'here we go! get ready to party!'
-    : openPlaces === 1
-      ? 'use the link below to invite one more friend!'
-      : `use the link below to invite up to ${openPlaces} friends!`;
+      : counting
+        ? 'here we go! get ready to party!'
+        : openPlaces === 1
+          ? 'use the link below to invite one more friend!'
+          : `use the link below to invite up to ${openPlaces} friends!`;
 
   const button = counting
     ? `starting in ${seconds}...`
