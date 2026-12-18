@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
-import { color } from 'themis-ds/tokens/colorTheme.stylex';
 
+import type { PageArt } from '../pages';
 import type { Fill, RegionId } from '../party';
-import type { PageArt } from '../pages/standIns';
+import { PageArtPaths } from './PageArtPaths';
 
 interface PagePictureProps {
   pageId: string;
@@ -16,19 +16,7 @@ interface PagePictureProps {
 export function PagePicture({ pageId, art, fills, label }: PagePictureProps) {
   return (
     <svg viewBox={art.viewBox} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet" {...stylex.props(styles.svg)}>
-      {art.regions.map((r) => {
-        const id = `${pageId}-${r.id}`;
-        const fill = fills[id];
-        return (
-          <path
-            key={id}
-            d={r.d}
-            fillRule={r.evenOdd ? 'evenodd' : undefined}
-            {...stylex.props(styles.region, r.edge && styles.edge)}
-            style={{ fill: fill ? fill.color : undefined }}
-          />
-        );
-      })}
+      <PageArtPaths pageId={pageId} art={art} fills={fills} />
     </svg>
   );
 }
@@ -39,12 +27,4 @@ const styles = stylex.create({
     width: '100%',
     height: '100%',
   },
-  // As on the coloring page.
-  region: {
-    fill: color.background,
-    stroke: color.border,
-    strokeWidth: 2.5,
-    strokeLinejoin: 'round',
-  },
-  edge: { stroke: 'none' },
 });

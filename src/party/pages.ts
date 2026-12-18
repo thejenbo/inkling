@@ -1,26 +1,27 @@
-import { STAND_IN_ART } from '../pages/standIns';
+import { pageRegionIds } from '../pages';
 import type { Category, Page } from './types';
 
 /**
- * PLACEHOLDER catalog so the simulation can pick and paint pages before the real artwork exists. Each page's region
- * ids come from its stand-in drawing (src/pages/standIns.ts). Replace with Jenny's coloring pages (each one's SVG
- * region ids, category and simple/intricate tag) when they arrive.
+ * The page catalog: Jenny's pages and the stand-ins. Region ids come from src/pages, without loading the drawings.
  */
-function placeholder(id: string, title: string, category: Category, detail: Page['detail']): Page {
-  const art = STAND_IN_ART[id];
-  if (!art) throw new Error(`No stand-in art for page ${id}`);
-  return { id, title, category, detail, regionIds: art.regions.map((r) => `${id}-${r.id}`) };
+function page(id: string, title: string, category: Category, detail: Page['detail']): Page {
+  const regions = pageRegionIds(id);
+  if (!regions) throw new Error(`No art for page ${id}`);
+  return { id, title, category, detail, regionIds: regions.map((r) => `${id}-${r}`) };
 }
 
-export const PLACEHOLDER_PAGES: readonly Page[] = [
-  placeholder('fox', 'Fox', 'animals', 'simple'),
-  placeholder('owl', 'Owl', 'animals', 'intricate'),
-  placeholder('whale', 'Whale', 'animals', 'simple'),
-  placeholder('tulips', 'Tulips', 'plants', 'simple'),
-  placeholder('monstera', 'Monstera', 'plants', 'intricate'),
-  placeholder('cactus', 'Cactus', 'plants', 'simple'),
-  placeholder('mandala', 'Mandala', 'patterns', 'intricate'),
-  placeholder('waves', 'Waves', 'patterns', 'simple'),
-  placeholder('donuts', 'Donuts', 'food', 'simple'),
-  placeholder('picnic', 'Picnic', 'food', 'intricate'),
+export const PAGES: readonly Page[] = [
+  page('barnyard-angels', 'Barnyard Angels', 'animals', 'intricate'),
+  page('butterfly-encounter', 'Butterfly Encounter', 'animals', 'intricate'),
+  page('carnival-chaos', 'Carnival Chaos', 'animals', 'intricate'),
+  page('fox', 'Fox', 'animals', 'simple'),
+  page('owl', 'Owl', 'animals', 'intricate'),
+  page('whale', 'Whale', 'animals', 'simple'),
+  page('tulips', 'Tulips', 'plants', 'simple'),
+  page('monstera', 'Monstera', 'plants', 'intricate'),
+  page('cactus', 'Cactus', 'plants', 'simple'),
+  page('mandala', 'Mandala', 'patterns', 'intricate'),
+  page('waves', 'Waves', 'patterns', 'simple'),
+  page('donuts', 'Donuts', 'food', 'simple'),
+  page('picnic', 'Picnic', 'food', 'intricate'),
 ];

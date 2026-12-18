@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { advance, applyCommand, createParty } from './engine';
-import { PLACEHOLDER_PAGES } from './pages';
+import { PAGES } from './pages';
 import { RULES } from './rules';
 import { seededRandom } from './simulation/random';
 import type { Command, PartyEvent, PartyState, Phase, Round } from './types';
@@ -15,7 +15,7 @@ function party(players = ['a']) {
   const random = seededRandom(7);
   let state: PartyState = createParty({ id: 'p', creator: guest(players[0]!), now });
   const events: PartyEvent[] = [];
-  const ctx = () => ({ now, pages: PLACEHOLDER_PAGES, random });
+  const ctx = () => ({ now, pages: PAGES, random });
 
   const h = {
     get state() {
@@ -291,7 +291,7 @@ describe('picking', () => {
       seen.push(h.phase('picking').previewPageId!);
     }
     for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
-    const plants = PLACEHOLDER_PAGES.filter((p) => p.category === 'plants').map((p) => p.id);
+    const plants = PAGES.filter((p) => p.category === 'plants').map((p) => p.id);
     for (const id of seen) expect(plants).toContain(id);
   });
 });

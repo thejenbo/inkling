@@ -10,8 +10,9 @@ import { PartyToolbar } from '../components/PartyToolbar';
 import { PickerBanner } from '../components/PickerBanner';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
+import { usePreloadPage } from '../pages';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
-import { PLACEHOLDER_PAGES, type PartyConnection, RULES } from '../party';
+import { PAGES, type PartyConnection, RULES } from '../party';
 import { usePartyState } from '../party/react';
 import { PartyScreen } from './PartyScreen';
 
@@ -31,6 +32,7 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
   const msLeft = useCountdown(connection, phase?.endsAt ?? null);
   const me = state.players[connection.me];
   const send = connection.send.bind(connection);
+  usePreloadPage(phase?.previewPageId);
 
   // Spec: at 0:30 the picker gets a nudge. Once per pick; it goes away with this screen.
   const nudge = useRef<string | null>(null);
@@ -49,7 +51,7 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
   );
 
   if (!phase || !me) return null;
-  const pages = PLACEHOLDER_PAGES.filter((p) => phase.tab === 'all' || p.category === phase.tab);
+  const pages = PAGES.filter((p) => phase.tab === 'all' || p.category === phase.tab);
   const selected = phase.previewPageId;
 
   return (

@@ -10,6 +10,7 @@ import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
 import check from '../assets/doodles/check-page.svg';
+import { pageThumbnail } from '../pages';
 import type { Page, PageId } from '../party';
 
 interface PageGridProps {
@@ -20,8 +21,8 @@ interface PageGridProps {
 
 /**
  * Figma "Coloring Page Option List": the pages in the open category, two to a row, as a single-select radio group.
- * The chosen page gets a thick border and a check. The real page art isn't in yet, so each card shows its title
- * (Figma's cards are blank placeholders).
+ * The chosen page gets a thick border and a check. Jenny's pages show their drawing (named by their title for screen
+ * readers); stand-ins show their title (Figma's cards are blank placeholders).
  */
 export function PageGrid({ pages, selected, onSelect }: PageGridProps) {
   const selectedRef = useRef<HTMLLabelElement>(null);
@@ -38,22 +39,32 @@ export function PageGrid({ pages, selected, onSelect }: PageGridProps) {
       {...stylex.props(styles.grid)}
       data-testid="page-grid"
     >
-      {pages.map((page) => (
-        <Radio
-          key={page.id}
-          value={page.id}
-          ref={page.id === selected ? selectedRef : undefined}
-          {...stylex.props(styles.option)}
-          data-testid={`page-${page.id}`}
-        >
-          {({ isSelected, isFocusVisible }) => (
-            <span {...stylex.props(styles.card, isSelected && styles.selected, isFocusVisible && styles.focusVisible)}>
-              <span {...stylex.props(styles.title)}>{page.title}</span>
-              {isSelected && <img src={check} alt="" width={26} height={24} {...stylex.props(styles.check)} />}
-            </span>
-          )}
-        </Radio>
-      ))}
+      {pages.map((page) => {
+        const thumbnail = pageThumbnail(page.id);
+        return (
+          <Radio
+            key={page.id}
+            value={page.id}
+            ref={page.id === selected ? selectedRef : undefined}
+            {...stylex.props(styles.option)}
+            data-testid={`page-${page.id}`}
+          >
+            {({ isSelected, isFocusVisible }) => (
+              <span {...stylex.props(styles.card, isSelected && styles.selected, isFocusVisible && styles.focusVisible)}>
+                {thumbnail ? (
+                  <>
+                    <img src={thumbnail} alt="" loading="lazy" {...stylex.props(styles.picture)} />
+                    <span {...stylex.props(styles.visuallyHidden)}>{page.title}</span>
+                  </>
+                ) : (
+                  <span {...stylex.props(styles.title)}>{page.title}</span>
+                )}
+                {isSelected && <img src={check} alt="" width={26} height={24} {...stylex.props(styles.check)} />}
+              </span>
+            )}
+          </Radio>
+        );
+      })}
     </RadioGroup>
   );
 }
@@ -94,6 +105,23 @@ const styles = stylex.create({
     fontSize: font.sizeSm,
     lineHeight: font.lineHeightSm,
     color: color.text,
+  },
+  // The whole page, inside the card's border.
+  picture: {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    objectFit: 'contain',
+    padding: spacing['2xs'],
+    boxSizing: 'border-box',
+  },
+  visuallyHidden: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
   },
   // Figma: 26 × 24, 16px from the right and bottom edges of the card.
   check: {

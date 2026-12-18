@@ -5,8 +5,9 @@ import { color } from 'themis-ds/tokens/colorTheme.stylex';
 
 import { usePanZoom } from '../hooks/usePanZoom';
 import { inkling } from '../tokens/inkling.stylex';
+import type { PageArt } from '../pages';
 import type { Fill, RegionId } from '../party';
-import type { PageArt } from '../pages/standIns';
+import { PageArtPaths } from './PageArtPaths';
 
 interface PageCanvasProps {
   pageId: string;
@@ -48,21 +49,7 @@ export function PageCanvas({ pageId, art, fills, title, onTap }: PageCanvasProps
           height={base?.height}
           {...stylex.props(styles.svg)}
         >
-          {art.regions.map((r) => {
-            const id = `${pageId}-${r.id}`;
-            const fill = fills[id];
-            return (
-              <path
-                key={id}
-                d={r.d}
-                data-region={id}
-                fillRule={r.evenOdd ? 'evenodd' : undefined}
-                onClick={() => onTap(id)}
-                {...stylex.props(styles.region, r.edge && styles.edge)}
-                style={{ fill: fill ? fill.color : undefined }}
-              />
-            );
-          })}
+          <PageArtPaths pageId={pageId} art={art} fills={fills} onTap={onTap} />
         </svg>
       </div>
     </div>
@@ -107,12 +94,4 @@ const styles = stylex.create({
   svg: {
     display: 'block',
   },
-  region: {
-    fill: color.background,
-    stroke: color.border,
-    strokeWidth: 2.5,
-    strokeLinejoin: 'round',
-    cursor: 'pointer',
-  },
-  edge: { stroke: 'none' },
 });

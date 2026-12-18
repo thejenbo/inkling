@@ -5,7 +5,7 @@
  */
 import { advance, applyCommand, createParty, nextDeadline, type EngineContext, type Step } from '../engine';
 import { isForPlayer, type PartyConnection } from '../connection';
-import { PLACEHOLDER_PAGES } from '../pages';
+import { PAGES } from '../pages';
 import type { Command, CommandResult, Guest, Page, PartyEvent, PartyState, PlayerId } from '../types';
 import { Bot, DEFAULT_BOTS, type BotProfile } from './bots';
 import { realClock, type Clock } from './clock';
@@ -30,7 +30,7 @@ export interface SimulatedParty {
 }
 
 export function createSimulatedParty(options: SimulatedPartyOptions): SimulatedParty {
-  const { me, role, bots = DEFAULT_BOTS, pages = PLACEHOLDER_PAGES, clock = realClock, seed = 1 } = options;
+  const { me, role, bots = DEFAULT_BOTS, pages = PAGES, clock = realClock, seed = 1 } = options;
   if (role === 'joiner' && bots.length === 0) throw new Error('A joiner needs a bot to have created the party');
 
   const random = seededRandom(seed);

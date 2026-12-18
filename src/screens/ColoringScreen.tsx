@@ -21,9 +21,9 @@ import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
 import { useRoundToasts } from '../hooks/useRoundToasts';
-import { activeParticipants, type Fill, PLACEHOLDER_PAGES, type PartyConnection, RULES, type RegionId, type Round } from '../party';
+import { activeParticipants, type Fill, PAGES, type PartyConnection, RULES, type RegionId, type Round } from '../party';
 import { usePartyState } from '../party/react';
-import { STAND_IN_ART } from '../pages/standIns';
+import { usePageArt } from '../pages';
 import { ToastLine } from '../toastLine';
 
 /** One step of undo history: a shape and what it held before and after. */
@@ -110,11 +110,13 @@ export function ColoringScreen({
     [state, round],
   );
 
+  // Usually loaded already (the picker's choice starts it loading); the page area stays empty until it arrives.
+  const art = usePageArt(round?.pageId);
+
   if (!round) return null;
   const mine = round.participants[me];
-  const page = PLACEHOLDER_PAGES.find((p) => p.id === round.pageId);
-  const art = STAND_IN_ART[round.pageId];
-  if (!mine || !page || !art) return null;
+  const page = PAGES.find((p) => p.id === round.pageId);
+  if (!mine || !page) return null;
 
   const hex = current.toString('hex');
   const committedDone = mine.done;
@@ -200,7 +202,7 @@ export function ColoringScreen({
   return (
     <div {...stylex.props(styles.screen)} data-testid="coloring">
       <div {...stylex.props(styles.stage)}>
-        <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} />
+        {art && <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} />}
         {/* What the "Fill a shape" tip highlights: the page between the top bar and the tools. */}
         <div ref={targets.page} {...stylex.props(styles.pageTarget)} aria-hidden="true" />
         <div ref={targets.toolbar} {...stylex.props(styles.top)}>

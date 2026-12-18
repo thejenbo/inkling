@@ -5,7 +5,7 @@ import sparkles from '../assets/frames/sparkles.svg';
 import type { Sticker } from '../party';
 import { STICKERS } from '../party';
 import { NameSplotch } from './NameSplotch';
-import { type FrameShape, ResultFrame } from './ResultFrame';
+import { type FrameShape, frameHeight, ResultFrame } from './ResultFrame';
 import { ReactButton } from './ReactButton';
 import { type StackSpot, type StickerSender, StickerStack } from './StickerStack';
 
@@ -36,7 +36,7 @@ export function RevealSlide({ shape, ownerName, ownerColor, page, stickers, reac
     <div {...stylex.props(styles.root)}>
       <img src={sparkles} alt="" width={390} height={273} {...stylex.props(styles.sparkles)} />
       <div {...stylex.props(styles.frame)} style={{ top: frame.frameTop }}>
-        <ResultFrame shape={shape} width={290}>
+        <ResultFrame shape={shape} width={FRAME_WIDTH}>
           {page}
         </ResultFrame>
       </div>
@@ -64,14 +64,23 @@ export function RevealSlide({ shape, ownerName, ownerColor, page, stickers, reac
   );
 }
 
-// From the four Figma reveal frames. The frames are different heights and all end at y 476 (16px under the
-// actions row); each splotch sits on its frame's top edge.
-const LAYOUT: Record<FrameShape, { frameTop: number; splotch: { x: number; y: number } }> = {
-  a: { frameTop: 54, splotch: { x: 119, y: 10 } },
-  b: { frameTop: 97, splotch: { x: 107, y: 5 } },
-  c: { frameTop: 98, splotch: { x: 102, y: 18 } },
-  d: { frameTop: 110, splotch: { x: 111, y: 22 } },
+// From the four Figma reveal frames: every frame ends at y 476 (16px under the actions row), and each splotch sits on
+// its frame's top edge, this far above it. Jenny's resized frames differ in height, so where each starts follows from
+// its drawing.
+const FRAME_WIDTH = 290;
+const FRAME_BOTTOM = 476;
+const SPLOTCH: Record<FrameShape, { x: number; above: number }> = {
+  a: { x: 119, above: 44 },
+  b: { x: 107, above: 92 },
+  c: { x: 102, above: 80 },
+  d: { x: 111, above: 88 },
 };
+const LAYOUT = Object.fromEntries(
+  (Object.keys(SPLOTCH) as FrameShape[]).map((shape) => {
+    const frameTop = FRAME_BOTTOM - frameHeight(shape, FRAME_WIDTH);
+    return [shape, { frameTop, splotch: { x: SPLOTCH[shape].x, y: frameTop - SPLOTCH[shape].above } }];
+  }),
+) as Record<FrameShape, { frameTop: number; splotch: { x: number; y: number } }>;
 
 // The centers and tilts of the four piles in Figma (heart top left, party top right, star bottom left, skull bottom
 // right).
