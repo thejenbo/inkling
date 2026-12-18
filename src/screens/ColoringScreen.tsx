@@ -15,7 +15,7 @@ import { HelpButton } from '../components/HelpButton';
 import { HistoryButtons } from '../components/HistoryButtons';
 import { PageCanvas } from '../components/PageCanvas';
 import { PartyToolbar } from '../components/PartyToolbar';
-import { RecentColors } from '../components/RecentColors';
+import { RecentColors, SLOTS } from '../components/RecentColors';
 import { StillThereModal } from '../components/StillThereModal';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
@@ -33,7 +33,8 @@ interface Change {
   after: Fill | null;
 }
 
-const MAX_RECENT = 4;
+/** Colors used for fills that are kept: enough to fill the recent colors strip even when one is the current color. */
+const MAX_RECENT = SLOTS + 1;
 
 /** What happens next once "i'm done" commits, for its toast (Figma: the three "You’re marked done" toasts). */
 function doneMessage(round: Round, me: string, now: number): string {
@@ -65,7 +66,8 @@ export function ColoringScreen({
   const round = state.phase.kind === 'coloring' ? state.phase.round : null;
   const myColor = state.players[me]?.color ?? '#000000';
 
-  // `current` follows the slider and pad as they move; `chosen` is the color last let go on, which recents track.
+  // `current` follows the slider and pad as they move; `chosen` is the color last let go on. `recent` holds colors used
+  // for fills, most recently used first (a color only joins once it has filled something).
   const [current, setCurrent] = useState<Color>(() => parseColor(myColor).toFormat('hsb'));
   const [chosen, setChosen] = useState(() => parseColor(myColor).toString('hex'));
   const [recent, setRecent] = useState<string[]>([]);
@@ -127,6 +129,7 @@ export function ColoringScreen({
     if (before?.color === hex) return;
     const after: Fill = { type: 'solid', color: hex };
     paint(regionId, after, 'fill');
+    setRecent((r) => [hex, ...r.filter((c) => c !== hex)].slice(0, MAX_RECENT));
     setUndoStack((s) => [...s, { regionId, before, after }]);
     setRedoStack([]);
     tour.notify('fill');
@@ -149,13 +152,11 @@ export function ColoringScreen({
     tour.notify('redo');
   };
 
-  /** A new current color. The one it replaces goes to recents if it was used for a fill. */
+  /** A new current color. It joins the recent colors only once it fills something. */
   const switchColor = (next: Color) => {
     const nextHex = next.toString('hex');
     setCurrent(next);
     if (nextHex === chosen) return;
-    const used = Object.values(mine.fills).some((f) => f.color === chosen) || undoStack.some((c) => c.after?.color === chosen);
-    setRecent((r) => (used ? [chosen, ...r] : r).filter((c, i, all) => c !== nextHex && all.indexOf(c) === i).slice(0, MAX_RECENT));
     setChosen(nextHex);
     void connection.send({ type: 'changeColor' });
   };
@@ -216,7 +217,8 @@ export function ColoringScreen({
             ref={targets.recents}
             onOpenChange={(open) => tour.notify(open ? 'recents-open' : 'recents-closed')}
             current={hex}
-            recent={recent}
+            // The current color has its own swatch.
+            recent={recent.filter((c) => c !== hex)}
             onPick={(c) => switchColor(parseColor(c).toFormat('hsb'))}
           />
         </div>
