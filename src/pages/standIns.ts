@@ -1,24 +1,10 @@
 /**
- * STAND-IN page art, so the prototype can be colored before Jenny's real pages exist. Each page is a list of closed
- * shapes ("regions") drawn in order; a tap fills the topmost shape under the finger. Shapes that sit inside others are
- * drawn after them. Replace with the real SVG pages (one closed path per shape, with stable ids) when they arrive;
- * nothing else needs to change.
+ * STAND-IN page art, so the prototype can be colored before all of Jenny's real pages exist. Each page is a list of
+ * closed shapes ("regions") drawn in order; shapes that sit inside others are drawn after them. Real pages are added
+ * in ./index.ts.
  */
 
-export interface PageArt {
-  viewBox: string;
-  regions: readonly Region[];
-}
-
-export interface Region {
-  /** Unique within the page; the full region id is `${pageId}-${id}`. */
-  id: string;
-  d: string;
-  /** For shapes with holes (a donut's ring). */
-  evenOdd?: boolean;
-  /** A shape that runs to the page's edges (the background, the sky): no outline, which would only frame the page. */
-  edge?: boolean;
-}
+import type { PageArt, Region } from './types';
 
 const W = 360;
 const H = 480;

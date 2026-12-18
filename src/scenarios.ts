@@ -5,7 +5,7 @@ import {
   DEFAULT_BOTS,
   type Guest,
   type PartyState,
-  PLACEHOLDER_PAGES,
+  PAGES,
   RULES,
   type SimulatedParty,
   SkippingClock,
@@ -85,10 +85,10 @@ function toPicking(run: ScenarioRun) {
   run.until((s) => phase(s) === 'picking');
 }
 
-/** On to coloring the fox, with a few shapes filled. */
+/** On to coloring Barnyard Angels, with a few shapes filled. */
 function startColoring(run: ScenarioRun, { fills = 3 } = {}) {
   toPicking(run);
-  run.act({ type: 'previewPage', pageId: 'fox' });
+  run.act({ type: 'previewPage', pageId: 'barnyard-angels' });
   run.act({ type: 'confirmPage' });
   paint(run, fills);
 }
@@ -100,7 +100,7 @@ let painted = 0;
 function paint(run: ScenarioRun, count: number) {
   const r = round(run.state());
   if (!r) return;
-  const regions = PLACEHOLDER_PAGES.find((p) => p.id === r.pageId)?.regionIds ?? [];
+  const regions = PAGES.find((p) => p.id === r.pageId)?.regionIds ?? [];
   for (let i = 0; i < count && regions.length > 0; i++, painted++) {
     const regionId = regions[painted % regions.length]!;
     run.act({ type: 'paint', regionId, fill: { type: 'solid', color: PALETTE[painted % PALETTE.length]! }, cause: 'fill' });

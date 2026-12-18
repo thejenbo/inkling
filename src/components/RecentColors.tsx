@@ -1,16 +1,17 @@
 import * as stylex from '@stylexjs/stylex';
-import { type Ref, useState } from 'react';
+import { type Ref, useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
 import { ColorPickerSwatch, ColorSwatch } from 'themis-ds';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
+import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 
 interface RecentColorsProps {
   /** The color fills use now. */
   current: string;
-  /** Colors used before, newest first, without the current one. */
+  /** Colors used for fills, most recently used first, without the current one. The first `SLOTS` show. */
   recent: readonly string[];
   onPick: (color: string) => void;
   /** The strip slid out or back (the tour watches for it). */
@@ -18,28 +19,53 @@ interface RecentColorsProps {
   ref?: Ref<HTMLDivElement>;
 }
 
+/** Figma: swatches are 40px, 16px apart, with 8px before the first. */
+const SWATCH = '40px';
+const GAP = spacing.sm;
+const LEAD = spacing.xs;
+/** Open, the strip is this wide (Figma): three swatches and part of a fourth, which hints that it scrolls. */
+const OPEN_WIDTH = '192px';
+const CLOSED_WIDTH = `calc(${LEAD} + ${SWATCH})`;
+/** How many recent colors the strip holds; slots not used yet show as empty swatches (dashed, like an open seat). */
+export const SLOTS = 8;
+
 /**
  * Figma "Recent Color Swatches": a strip on the left edge. Closed, it shows the current color; the handle slides it
- * out to show the colors used before, newest nearest the handle.
+ * out to show the colors used for fills, most recent nearest the handle. It grows no wider than Figma's, with the
+ * farthest swatch cut off, and scrolls sideways to the rest.
  */
 export function RecentColors({ ref, current, recent, onPick, onOpenChange }: RecentColorsProps) {
   const [open, setOpen] = useState(false);
-  const shown = open ? recent : [];
+  const strip = useRef<HTMLDivElement>(null);
+  const shown = recent.slice(0, SLOTS);
+  const empty = SLOTS - shown.length;
+
+  // Closing, scroll back so the current color is the one showing.
+  useEffect(() => {
+    if (!open) strip.current?.scrollTo({ left: 0 });
+  }, [open]);
+
   return (
     <div ref={ref} {...stylex.props(styles.root)} data-testid="recent-colors">
-      <div {...stylex.props(styles.strip)} id="recent-colors-strip">
+      <div
+        ref={strip}
+        {...stylex.props(styles.strip, open && styles.open)}
+        style={{ width: open ? OPEN_WIDTH : CLOSED_WIDTH }}
+        id="recent-colors-strip"
+      >
         <span {...stylex.props(styles.swatch)}>
           <ColorSwatch color={current} size="large" variant="outline" aria-label="Current color" />
         </span>
         {shown.map((c) => (
-          <ColorPickerSwatch
-            key={c}
-            color={c}
-            size="large"
-            aria-label={`Use ${c}`}
-            onPress={() => onPick(c)}
-            data-testid="recent-color"
-          />
+          // Out of reach while the strip is closed.
+          <span key={c} {...stylex.props(styles.swatch)} inert={!open}>
+            <ColorPickerSwatch color={c} size="large" aria-label={`Use ${c}`} onPress={() => onPick(c)} data-testid="recent-color" />
+          </span>
+        ))}
+        {Array.from({ length: empty }, (_, i) => (
+          <span key={`empty-${i}`} {...stylex.props(styles.swatch)} data-testid="recent-color-empty">
+            <ColorSwatch size="large" variant="empty" />
+          </span>
         ))}
       </div>
       <Button
@@ -69,18 +95,27 @@ const styles = stylex.create({
   strip: {
     boxSizing: 'border-box',
     display: 'flex',
-    // The newest color sits nearest the handle.
+    // The newest color sits nearest the handle, and the strip scrolls away from it.
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: GAP,
     height: STRIP_HEIGHT,
-    paddingInline: spacing.sm,
+    paddingInlineStart: LEAD,
+    overflow: 'hidden',
+    scrollbarWidth: 'none',
+    transitionProperty: 'width',
+    transitionDuration: { default: duration.slow, '@media (prefers-reduced-motion: reduce)': '0s' },
+    transitionTimingFunction: easing.standard,
     backgroundColor: color.background,
     borderBlockStyle: 'solid',
     borderBlockWidth: borderWidth.widthMd,
     borderBlockColor: color.border,
   },
-  swatch: { display: 'flex' },
+  open: {
+    overflowX: 'auto',
+    overscrollBehaviorX: 'contain',
+  },
+  swatch: { display: 'flex', flexShrink: 0 },
   handle: {
     boxSizing: 'border-box',
     display: 'flex',
@@ -89,7 +124,6 @@ const styles = stylex.create({
     width: '27px',
     height: STRIP_HEIGHT,
     padding: 0,
-    marginInlineStart: `calc(-1 * ${borderWidth.widthMd})`,
     backgroundColor: color.background,
     borderStyle: 'solid',
     borderWidth: borderWidth.widthMd,

@@ -10,6 +10,7 @@ import { HueAnimation } from '../hue/HueAnimation';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
+import { usePreloadPage } from '../pages';
 import type { PartyConnection } from '../party';
 import { usePartyState } from '../party/react';
 import { PartyScreen } from './PartyScreen';
@@ -27,6 +28,8 @@ export function WaitingScreen({ connection, onExit }: WaitingScreenProps) {
   const state = usePartyState(connection);
   const phase = state.phase;
   const picking = phase.kind === 'picking' && phase.participants.includes(connection.me) ? phase : null;
+  // Load the page being considered while waiting, so it's ready when coloring starts.
+  usePreloadPage(phase.kind === 'picking' ? phase.previewPageId : null);
   const endsAt = picking ? picking.endsAt : phase.kind === 'coloring' ? (phase.round.countdown?.endsAt ?? null) : null;
   const msLeft = useCountdown(connection, endsAt);
   const pickerName = picking ? (state.players[picking.pickerId]?.name ?? 'Someone') : null;

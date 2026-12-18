@@ -13,9 +13,9 @@ import type { StickerSender } from '../components/StickerStack';
 import { seatedPlayers } from '../crew';
 import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
-import { PLACEHOLDER_PAGES, type PartyConnection, type PartyState, RULES, type Sticker, STICKERS } from '../party';
+import { PAGES, type PartyConnection, type PartyState, RULES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
-import { STAND_IN_ART } from '../pages/standIns';
+import { type PageArt, usePageArt } from '../pages';
 import { ToastLine } from '../toastLine';
 import { inkling } from '../tokens/inkling.stylex';
 
@@ -100,7 +100,9 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
     }
   });
 
-  const pages = useMemo(() => (last ? revealPages(state, me, openedAt) : []), [state, last, me, openedAt]);
+  // The page's drawing loads if it isn't already (it is when you colored it); frames show empty until then.
+  const art = usePageArt(last?.pageId);
+  const pages = useMemo(() => (last ? revealPages(state, me, openedAt, art) : []), [state, last, me, openedAt, art]);
   if (!last || !myPlayer) return null;
 
   const canReact = last.players.includes(me) && myPlayer.location === 'reveal';
@@ -208,10 +210,9 @@ interface RevealPage extends GalleryPage {
 }
 
 /** The last round's pages in join order, with their frames, pictures and stickers, as the viewer sees them. */
-function revealPages(state: PartyState, me: string, openedAt: number): RevealPage[] {
+function revealPages(state: PartyState, me: string, openedAt: number, art: PageArt | null): RevealPage[] {
   const last = state.lastRound!;
-  const pageInfo = PLACEHOLDER_PAGES.find((p) => p.id === last.pageId);
-  const art = STAND_IN_ART[last.pageId];
+  const pageInfo = PAGES.find((p) => p.id === last.pageId);
   return last.pages.map(({ playerId, fills }) => {
     const owner = state.players[playerId];
     const ownerName = owner?.name ?? 'a friend';
