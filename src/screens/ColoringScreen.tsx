@@ -257,7 +257,7 @@ const styles = stylex.create({
     backgroundColor: color.background,
     overflow: 'hidden',
   },
-  // The page fills the space above the panel; the bars and tools float over it.
+  // The page fills the space above the panel, running under the bars and tools that float over it (Figma).
   stage: {
     position: 'relative',
     display: 'flex',

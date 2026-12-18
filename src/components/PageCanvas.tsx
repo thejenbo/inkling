@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
+import { useMemo, useRef } from 'react';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 
+import { usePanZoom } from '../hooks/usePanZoom';
 import type { Fill, RegionId } from '../party';
 import type { PageArt } from '../pages/standIns';
 
@@ -14,52 +16,87 @@ interface PageCanvasProps {
 }
 
 /**
- * The page being colored: line art whose closed shapes fill with the current color when tapped. The page is as wide
- * as the screen and scrolls if it's taller than the space for it.
+ * The page being colored: line art whose closed shapes fill with the current color when tapped. It fills its
+ * container (the bars and buttons float over it, as in Figma) and starts out covering it, centered. Drag to pan and
+ * pinch to zoom, out as far as the whole page between the bars and in to 4×.
  *
- * Shapes aren't reachable by keyboard or screen reader yet (logged in docs/discrepancies.md).
+ * Fills its positioned parent. Shapes aren't reachable by keyboard or screen reader yet (logged in
+ * docs/discrepancies.md).
  */
 export function PageCanvas({ pageId, art, fills, title, onTap }: PageCanvasProps) {
+  const frame = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const clear = useRef<HTMLDivElement>(null);
+  const size = useMemo(() => {
+    const [, , width = 1, height = 1] = art.viewBox.split(/[\s,]+/).map(Number);
+    return { width, height };
+  }, [art.viewBox]);
+  const { base, onClickCapture } = usePanZoom(size, { frame, content, clear });
+
   return (
-    <div {...stylex.props(styles.scroller)} data-testid="page-canvas">
-      <svg viewBox={art.viewBox} role="img" aria-label={`${title} coloring page`} {...stylex.props(styles.svg)}>
-        {art.regions.map((r) => {
-          const id = `${pageId}-${r.id}`;
-          const fill = fills[id];
-          return (
-            <path
-              key={id}
-              d={r.d}
-              data-region={id}
-              fillRule={r.evenOdd ? 'evenodd' : undefined}
-              onClick={() => onTap(id)}
-              {...stylex.props(styles.region, r.edge && styles.edge)}
-              style={{ fill: fill ? fill.color : undefined }}
-            />
-          );
-        })}
-      </svg>
+    <div ref={frame} {...stylex.props(styles.frame)} onClickCapture={onClickCapture} data-testid="page-canvas">
+      <div ref={clear} {...stylex.props(styles.clear)} aria-hidden="true" />
+      <div ref={content} {...stylex.props(styles.content, !base && styles.unmeasured)}>
+        <svg
+          viewBox={art.viewBox}
+          role="img"
+          aria-label={`${title} coloring page`}
+          width={base?.width}
+          height={base?.height}
+          {...stylex.props(styles.svg)}
+        >
+          {art.regions.map((r) => {
+            const id = `${pageId}-${r.id}`;
+            const fill = fills[id];
+            return (
+              <path
+                key={id}
+                d={r.d}
+                data-region={id}
+                fillRule={r.evenOdd ? 'evenodd' : undefined}
+                onClick={() => onTap(id)}
+                {...stylex.props(styles.region, r.edge && styles.edge)}
+                style={{ fill: fill ? fill.color : undefined }}
+              />
+            );
+          })}
+        </svg>
+      </div>
     </div>
   );
 }
 
 const styles = stylex.create({
-  scroller: {
-    flexGrow: 1,
-    minHeight: 0,
-    overflow: 'auto',
+  frame: {
+    position: 'absolute',
+    inset: 0,
+    overflow: 'hidden',
     backgroundColor: color.background,
-    // Clear the top bar, and the recent colors and undo buttons, so the whole page can be scrolled into view.
-    paddingTop: 'calc(env(safe-area-inset-top) + 56px)',
-    paddingBottom: '87px',
-    // Taps fill; the browser shouldn't zoom on double tap or flash a highlight.
-    touchAction: 'pan-x pan-y',
+    // The page handles its own panning and pinching; the browser shouldn't scroll, zoom or flash a highlight.
+    touchAction: 'none',
+    overscrollBehavior: 'none',
+    userSelect: 'none',
+    WebkitUserSelect: 'none',
     WebkitTapHighlightColor: 'transparent',
   },
+  // The band the top bar, and the recent colors and undo buttons, leave clear: the page can be pulled this far in.
+  clear: {
+    position: 'absolute',
+    insetInline: 0,
+    top: 'calc(env(safe-area-inset-top) + 56px)',
+    bottom: '87px',
+    pointerEvents: 'none',
+    visibility: 'hidden',
+  },
+  content: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    transformOrigin: '0 0',
+  },
+  unmeasured: { visibility: 'hidden' },
   svg: {
     display: 'block',
-    width: '100%',
-    height: 'auto',
   },
   region: {
     fill: color.background,

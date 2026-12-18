@@ -1,0 +1,65 @@
+import * as stylex from '@stylexjs/stylex';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
+
+// The Rive runtime is large, so it loads after the screen does.
+const RiveCanvas = lazy(() => import('./RiveCanvas'));
+
+/** Hue's Rive animations. */
+export type HueAnimationName = 'party wave' | 'party invite wave' | 'coloring';
+
+interface HueAnimationProps {
+  animation: HueAnimationName;
+  /** The still Hue: shown with reduced motion on, if the animation can't load, and (see `stillWhileLoading`) before it starts. */
+  still: ReactNode;
+  /**
+   * Show the still Hue until the animation starts. Off for animations that begin from nothing (like popping up), where
+   * the still pose would flash first.
+   * @default false
+   */
+  stillWhileLoading?: boolean;
+  /**
+   * How long after the screen appears to start, in ms (or once the file has loaded, if that's later).
+   * @default 0
+   */
+  delayMs?: number;
+  /**
+   * Fire the state machine's trigger inputs: each time a count goes up, its trigger fires once (for example
+   * `{ confetti: 2 }` after two celebrations). A rise before the animation starts fires once as it starts. Ignored for
+   * inputs the state machine doesn't have.
+   */
+  triggers?: Record<string, number>;
+  /** Size and place the canvas. The still Hue isn't styled by this. */
+  xstyle?: stylex.StyleXStyles;
+}
+
+/** Hue animated with Rive, falling back to a still Hue. Decorative. */
+export function HueAnimation({
+  animation,
+  still,
+  stillWhileLoading = false,
+  delayMs = 0,
+  triggers,
+  xstyle,
+}: HueAnimationProps) {
+  const [reduceMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [startAt] = useState(() => performance.now() + delayMs);
+
+  if (reduceMotion || failed) return <>{still}</>;
+  return (
+    <>
+      {stillWhileLoading && !started && still}
+      <Suspense fallback={null}>
+        <RiveCanvas
+          animation={animation}
+          startAt={startAt}
+          onStart={() => setStarted(true)}
+          onLoadError={() => setFailed(true)}
+          triggers={triggers}
+          xstyle={xstyle}
+        />
+      </Suspense>
+    </>
+  );
+}

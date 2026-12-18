@@ -6,6 +6,7 @@ import { font } from 'themis-ds/tokens/typography.stylex';
 
 import hueColoring from '../assets/hue/waiting/hue-coloring.png';
 import { PartyToolbar } from '../components/PartyToolbar';
+import { HueAnimation } from '../hue/HueAnimation';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
@@ -47,7 +48,14 @@ export function WaitingScreen({ connection, onExit }: WaitingScreenProps) {
       }
     >
       <div {...stylex.props(styles.content)} data-testid="waiting">
-        <img src={hueColoring} alt="" width={329} height={268} {...stylex.props(styles.hue)} />
+        <div {...stylex.props(styles.hueBox)}>
+          <HueAnimation
+            animation="coloring"
+            still={<img src={hueColoring} alt="" width={329} height={268} {...stylex.props(styles.hue)} />}
+            stillWhileLoading
+            xstyle={styles.hueRive}
+          />
+        </div>
         <div {...stylex.props(styles.text)} role="status">
           <h1 {...stylex.props(styles.heading)}>Hang tight!</h1>
           <p {...stylex.props(styles.body)}>
@@ -70,10 +78,26 @@ const styles = stylex.create({
     // Figma: 130px under the top bar (the screen's own 24px gap is already there).
     paddingTop: `calc(130px - ${spacing.md})`,
   },
+  // Hue's spot: the still image's size, so the screen doesn't shift when the animation takes over.
+  hueBox: {
+    position: 'relative',
+    width: '329px',
+    maxWidth: '100%',
+    aspectRatio: '329 / 268',
+  },
   hue: {
     display: 'block',
-    maxWidth: '100%',
+    width: '100%',
     height: 'auto',
+  },
+  // The Rive artboard (1481 × 1225) is a little taller than the image; centered on it.
+  hueRive: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    aspectRatio: '1481 / 1225',
   },
   text: {
     display: 'flex',
