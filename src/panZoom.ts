@@ -20,8 +20,11 @@ export interface View {
   z: number;
 }
 
-/** How far in a page can zoom, as a multiple of its size when it first fills the frame. */
-export const MAX_ZOOM = 4;
+/**
+ * How far in a page can zoom, as a multiple of its size when it first fills the frame. Jenny's pages have many small
+ * areas: a tenth of them are under 4px across at the start, and 10× makes them about fingertip size.
+ */
+export const MAX_ZOOM = 10;
 
 /** How far in a double-tap zooms, on the same scale. */
 export const DOUBLE_TAP_ZOOM = 2.5;

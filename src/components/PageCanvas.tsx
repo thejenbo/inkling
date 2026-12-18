@@ -21,7 +21,7 @@ interface PageCanvasProps {
 /**
  * The page being colored: line art whose closed shapes fill with the current color when tapped. It fills its
  * container (the bars and buttons float over it, as in Figma) and starts out covering it, centered. Drag to pan and
- * pinch to zoom: in up to 4×, out until the whole page fits between the bars. Zoomed out, it sits on the cream
+ * pinch to zoom: in up to 10×, out until the whole page fits between the bars. Zoomed out, it sits on the cream
  * background with a black border just outside its edge (never over the artwork), the same thickness at any zoom.
  *
  * Fills its positioned parent. Shapes aren't reachable by keyboard or screen reader yet (logged in
