@@ -1,9 +1,14 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
-import { coverSize, type Frame, initialView, panBy, type Size, type View, zoomAt } from '../panZoom';
+import { between, coverSize, doubleTapView, type Frame, initialView, panBy, type Size, type View, zoomAt } from '../panZoom';
 
 /** How far one finger has to move before it's a pan rather than a tap. */
 const TAP_SLOP = 8;
+/** A second tap this soon after the first, and this close to it, makes a double-tap. */
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_DISTANCE = 30;
+/** How long a double-tap's zoom takes (it jumps with reduced motion). */
+const DOUBLE_TAP_ANIMATION_MS = 250;
 
 interface Point {
   x: number;
@@ -11,11 +16,13 @@ interface Point {
 }
 
 /**
- * Pan and zoom a page by touch: drag with one finger, pinch with two (with a trackpad, scroll and pinch). Taps still
- * reach the page: only a click that ends a pan or pinch is swallowed.
+ * Pan and zoom a page by touch: drag with one finger, pinch with two, double-tap to zoom in on a spot and again to go
+ * back (with a trackpad, scroll and pinch). Taps still reach the page, double-taps' included: only a click that ends a
+ * pan or pinch is swallowed.
  *
  * `frame` is the element the page is shown in, `content` the element to move, and `clear` an element marking the
- * band the bars leave clear. Returns the page's base size (to draw it at) and a click-capture handler for the frame.
+ * band the bars leave clear (zoomed all the way out, the whole page fits in it). Sets `--zoom` on `content`, for
+ * anything drawn around the page that should keep its size. Returns the page's base size (to draw it at) and a click-capture handler for the frame.
  */
 export function usePanZoom(
   art: Size,
@@ -31,7 +38,9 @@ export function usePanZoom(
     (next: View) => {
       view.current = next;
       const el = refs.content.current;
-      if (el) el.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.z})`;
+      if (!el) return;
+      el.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.z})`;
+      el.style.setProperty('--zoom', String(next.z));
     },
     [refs.content],
   );
@@ -69,6 +78,40 @@ export function usePanZoom(
     if (!frameEl) return;
     const pointers = new Map<number, Point>();
     let travelled = 0;
+    // Whether this touch ever had two fingers, where it started, and the last tap, for spotting double-taps.
+    let pinched = false;
+    let downAt: Point | null = null;
+    let lastTap: { at: number; point: Point } | null = null;
+    let animation = 0;
+
+    const stopAnimating = () => cancelAnimationFrame(animation);
+    const animateTo = (target: View) => {
+      stopAnimating();
+      const from = view.current;
+      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(target);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / DOUBLE_TAP_ANIMATION_MS);
+        apply(between(from, target, 1 - (1 - t) ** 3));
+        if (t < 1) animation = requestAnimationFrame(step);
+      };
+      animation = requestAnimationFrame(step);
+    };
+
+    const tapped = (point: Point) => {
+      const m = measured.current;
+      const now = performance.now();
+      const isDouble =
+        lastTap &&
+        now - lastTap.at < DOUBLE_TAP_MS &&
+        Math.hypot(point.x - lastTap.point.x, point.y - lastTap.point.y) < DOUBLE_TAP_DISTANCE;
+      if (isDouble && m && view.current) {
+        lastTap = null;
+        animateTo(doubleTapView(view.current, point.x, point.y, m.frame, m.base));
+      } else {
+        lastTap = { at: now, point };
+      }
+    };
 
     const local = (e: PointerEvent): Point => {
       const box = frameEl.getBoundingClientRect();
@@ -103,8 +146,10 @@ export function usePanZoom(
     };
 
     const onUp = (e: PointerEvent) => {
-      pointers.delete(e.pointerId);
-      if (pointers.size === 0) stopListening();
+      if (!pointers.delete(e.pointerId) || pointers.size > 0) return;
+      stopListening();
+      if (e.type === 'pointerup' && !gestured.current && !pinched && downAt) tapped(downAt);
+      else lastTap = null;
     };
 
     const listen = () => {
@@ -120,10 +165,15 @@ export function usePanZoom(
 
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stopAnimating();
       if (pointers.size === 0) {
         gestured.current = false;
         travelled = 0;
+        pinched = false;
+        downAt = local(e);
         listen();
+      } else {
+        pinched = true;
       }
       // Only two fingers count; a third is ignored.
       if (pointers.size < 2) pointers.set(e.pointerId, local(e));
@@ -134,6 +184,7 @@ export function usePanZoom(
       const m = measured.current;
       if (!m || !view.current) return;
       e.preventDefault();
+      stopAnimating();
       const box = frameEl.getBoundingClientRect();
       if (e.ctrlKey) apply(zoomAt(view.current, Math.exp(-e.deltaY / 100), e.clientX - box.left, e.clientY - box.top, m.frame, m.base));
       else apply(panBy(view.current, -e.deltaX, -e.deltaY, m.frame, m.base));
@@ -147,6 +198,7 @@ export function usePanZoom(
     frameEl.addEventListener('gesturestart', onGesture);
     return () => {
       stopListening();
+      stopAnimating();
       frameEl.removeEventListener('pointerdown', onDown);
       frameEl.removeEventListener('wheel', onWheel);
       frameEl.removeEventListener('gesturestart', onGesture);

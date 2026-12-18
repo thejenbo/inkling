@@ -1,8 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { useMemo, useRef } from 'react';
+import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 
 import { usePanZoom } from '../hooks/usePanZoom';
+import { inkling } from '../tokens/inkling.stylex';
 import type { Fill, RegionId } from '../party';
 import type { PageArt } from '../pages/standIns';
 
@@ -18,7 +20,8 @@ interface PageCanvasProps {
 /**
  * The page being colored: line art whose closed shapes fill with the current color when tapped. It fills its
  * container (the bars and buttons float over it, as in Figma) and starts out covering it, centered. Drag to pan and
- * pinch to zoom, out as far as the whole page between the bars and in to 4×.
+ * pinch to zoom: in up to 4×, out until the whole page fits between the bars. Zoomed out, it sits on the cream
+ * background with a black border just outside its edge (never over the artwork), the same thickness at any zoom.
  *
  * Fills its positioned parent. Shapes aren't reachable by keyboard or screen reader yet (logged in
  * docs/discrepancies.md).
@@ -71,7 +74,8 @@ const styles = stylex.create({
     position: 'absolute',
     inset: 0,
     overflow: 'hidden',
-    backgroundColor: color.background,
+    // Around the page when it's zoomed out.
+    backgroundColor: inkling.pageBackground,
     // The page handles its own panning and pinching; the browser shouldn't scroll, zoom or flash a highlight.
     touchAction: 'none',
     overscrollBehavior: 'none',
@@ -79,7 +83,7 @@ const styles = stylex.create({
     WebkitUserSelect: 'none',
     WebkitTapHighlightColor: 'transparent',
   },
-  // The band the top bar, and the recent colors and undo buttons, leave clear: the page can be pulled this far in.
+  // The band the top bar, and the recent colors and undo buttons, leave clear: zoomed all the way out, the page fits.
   clear: {
     position: 'absolute',
     insetInline: 0,
@@ -93,6 +97,11 @@ const styles = stylex.create({
     top: 0,
     left: 0,
     transformOrigin: '0 0',
+    backgroundColor: color.background,
+    // The page's edge, outside the artwork. The page is scaled, so the width is divided by the zoom to stay the same.
+    outlineStyle: 'solid',
+    outlineColor: color.border,
+    outlineWidth: `calc(${borderWidth.widthMd} / var(--zoom, 1))`,
   },
   unmeasured: { visibility: 'hidden' },
   svg: {
