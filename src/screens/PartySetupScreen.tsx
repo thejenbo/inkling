@@ -41,6 +41,20 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
     () => savedColor ?? defaultColorForSeat(seat, mode.kind === 'join' ? mode.players.map((p) => p.color) : []),
   );
 
+  // Joining a friend's party, Hue throws confetti once, the first time you pick a color or give your name.
+  const [confetti, setConfetti] = useState(0);
+  const celebrate = () => {
+    if (mode.kind === 'join') setConfetti(1);
+  };
+  const changeName = (next: string) => {
+    if (!name.trim() && next.trim()) celebrate();
+    setName(next);
+  };
+  const changeColor = (next: IdentityColorId) => {
+    if (next !== colorId) celebrate();
+    setColorId(next);
+  };
+
   const trimmed = name.trim();
   const myColor = identityColor(colorId);
   const submit = (event: FormEvent) => {
@@ -50,7 +64,7 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
 
   return (
     <PartyScreen top={<PartyToolbar players={mode.kind === 'join' ? mode.players : []} onExit={onExit} />}>
-      <PartyWelcome hue={mode.kind === 'join' ? 'party invite' : 'party'}>
+      <PartyWelcome hue={mode.kind === 'join' ? 'party invite' : 'party'} animated confetti={confetti}>
         {mode.kind === 'join'
           ? `you’ve been invited to join ${mode.hostName}’s coloring party!`
           : 'enter your name and pick a color for this party!'}
@@ -62,12 +76,12 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
           label="your name"
           placeholder="your name"
           value={name}
-          onChange={setName}
+          onChange={changeName}
           autoComplete="nickname"
           xstyle={styles.fullWidth}
           data-testid="party-setup-name"
         />
-        <ColorPicker label="favorite color" value={colorId} onChange={setColorId} />
+        <ColorPicker label="favorite color" value={colorId} onChange={changeColor} />
         <PartyButton
           voice="user"
           identityColor={myColor}
