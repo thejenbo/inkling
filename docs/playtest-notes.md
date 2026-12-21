@@ -18,6 +18,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **"No problem!" tip can be closed** (asked 2026-12-21). The tip after turning down or skipping the tour now has
+  Themis's × at its top right (level with the title) and closes on a tap outside, as well as after 6 seconds.
+
 - **Your done check shows right away** (asked 2026-12-21). Tapping "i'm done" puts the check on your own avatar at
   once, on your phone only. The party, and everyone else's top bar, still hears it only when the toast's 10-second
   timer runs out without you taking it back, which matters once multiplayer is real.
