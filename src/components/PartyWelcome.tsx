@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
@@ -17,6 +17,8 @@ const SPEECH_BEAT_MS = 1_000;
 const SPEECH_FALLBACK_MS = 4_000;
 // How long each intro line stays before the next (time to read a short sentence).
 const INTRO_LINE_MS = 3_000;
+// The confetti runs about 4 seconds; if Hue's state machine never reports it ending (a stall), go on after this.
+const CONFETTI_FALLBACK_MS = 6_000;
 
 interface PartyWelcomeProps {
   hue: 'party' | 'party invite';
@@ -41,6 +43,12 @@ interface PartyWelcomeProps {
   animated?: boolean;
   /** Each time this goes up, the animated Hue throws confetti (the invite animation has it). */
   confetti?: number;
+  /**
+   * Called after each throw of confetti has cleared (Hue's state machine leaves its confetti state), or right away
+   * when there's no animation to wait for (reduced motion, the still Hue, or it couldn't load). For holding the next
+   * screen until it's done.
+   */
+  onConfettiDone?: () => void;
 }
 
 /** Hue peeking over the card, with his line beside him. Shared by the setup and lobby screens. */
@@ -51,6 +59,7 @@ export function PartyWelcome({
   layout = 'setup',
   animated = false,
   confetti = 0,
+  onConfettiDone,
 }: PartyWelcomeProps) {
   const still = <HueWelcome variant={hue} mirrored />;
   // With the animated Hue, his line waits for him, then fades in a beat later. The still Hue (reduced motion, or not
@@ -63,6 +72,43 @@ export function PartyWelcome({
     const timer = setTimeout(() => setSpeechShown(true), hueShown ? SPEECH_BEAT_MS : SPEECH_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [hueShown, speechShown]);
+  // Confetti: once it's thrown, wait for the state machine to enter "confetti" and then leave it.
+  const playing = useRef<boolean | null>(waits ? null : false); // null: not known until Hue appears
+  const confettiWait = useRef<{ seen: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const latestOnConfettiDone = useRef(onConfettiDone);
+  latestOnConfettiDone.current = onConfettiDone;
+  const confettiDone = () => {
+    if (confettiWait.current) clearTimeout(confettiWait.current.timer);
+    confettiWait.current = null;
+    latestOnConfettiDone.current?.();
+  };
+  const confettiSeen = useRef(confetti);
+  useEffect(() => {
+    if (confetti <= confettiSeen.current) return;
+    confettiSeen.current = confetti;
+    if (playing.current === false) return confettiDone();
+    if (confettiWait.current) clearTimeout(confettiWait.current.timer);
+    confettiWait.current = { seen: false, timer: setTimeout(confettiDone, CONFETTI_FALLBACK_MS) };
+    // confettiDone only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confetti]);
+  useEffect(
+    () => () => {
+      if (confettiWait.current) clearTimeout(confettiWait.current.timer);
+    },
+    [],
+  );
+  const appear = (isPlaying: boolean) => {
+    setHueShown(true);
+    playing.current = isPlaying;
+    if (!isPlaying && confettiWait.current) confettiDone();
+  };
+  const stateChange = (states: string[]) => {
+    const wait = confettiWait.current;
+    if (!wait) return;
+    if (states.includes('confetti')) wait.seen = true;
+    else if (wait.seen) confettiDone();
+  };
 
   // Which intro line he's on; past the last one, `children`.
   const [step, setStep] = useState(0);
@@ -81,7 +127,8 @@ export function PartyWelcome({
             delayMs={HUE_DELAY_MS}
             triggers={{ confetti }}
             xstyle={styles.riveCanvas}
-            onAppear={() => setHueShown(true)}
+            onAppear={appear}
+            onStateChange={stateChange}
           />
         ) : (
           still

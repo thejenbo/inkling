@@ -18,6 +18,12 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Confetti on "join the party"** (asked 2026-12-21). Hue throws his confetti when you press "join the party",
+  not when you type a name or pick a color, and you go on to the party once it has cleared (about 4 seconds; the
+  screen waits for his state machine to leave the confetti state, with a 6-second backstop). Meanwhile the button
+  reads "joining the party...", faded and disabled. With reduced motion or the still Hue there's no confetti, so you
+  go straight in.
+
 - **Countdown button looks disabled** (asked 2026-12-21). In the lobby, "starting in 9..." is faded as well as
   unpressable: the party starts on its own.
 

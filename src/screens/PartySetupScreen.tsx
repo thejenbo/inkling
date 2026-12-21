@@ -42,19 +42,12 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
     () => savedColor ?? defaultColorForSeat(seat, mode.kind === 'join' ? mode.players.map((p) => p.color) : []),
   );
 
-  // Joining a friend's party, Hue throws confetti once, the first time you pick a color or give your name.
+  // Joining a friend's party, "join the party" makes Hue throw confetti, and you go in once it has cleared (Jenny,
+  // 2026-12-21). Meanwhile the button reads "joining the party..." and is disabled, and looks it.
   const [confetti, setConfetti] = useState(0);
-  const celebrate = () => {
-    if (mode.kind === 'join') setConfetti(1);
-  };
-  const changeName = (next: string) => {
-    if (!name.trim() && next.trim()) celebrate();
-    setName(next);
-  };
-  const changeColor = (next: IdentityColorId) => {
-    if (next !== colorId) celebrate();
-    setColorId(next);
-  };
+  const [joining, setJoining] = useState<{ name: string; color: IdentityColorId } | null>(null);
+  const changeName = (next: string) => setName(next);
+  const changeColor = (next: IdentityColorId) => setColorId(next);
 
   const trimmed = name.trim();
   const myColor = identityColor(colorId);
@@ -63,7 +56,10 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (trimmed) onSubmit({ name: trimmed, color: colorId });
+    if (!trimmed || joining) return;
+    if (mode.kind !== 'join') return onSubmit({ name: trimmed, color: colorId });
+    setJoining({ name: trimmed, color: colorId });
+    setConfetti((c) => c + 1);
   };
 
   return (
@@ -76,6 +72,7 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
         hue={mode.kind === 'join' ? 'party invite' : 'party'}
         animated
         confetti={confetti}
+        onConfettiDone={() => joining && onSubmit(joining)}
         intro={
           mode.kind === 'join'
             ? ['Hi! I’m Hue, your coloring party host!', `You’ve been invited to join ${mode.hostName}’s coloring party!`]
@@ -110,10 +107,10 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
           arrow
           fullWidth
           type="submit"
-          isDisabled={!trimmed}
+          isDisabled={!trimmed || !!joining}
           data-testid="party-setup-submit"
         >
-          {mode.kind === 'join' ? 'join the party' : 'start the party'}
+          {joining ? 'joining the party...' : mode.kind === 'join' ? 'join the party' : 'start the party'}
         </PartyButton>
       </PartyCard>
 
