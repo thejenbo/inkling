@@ -78,8 +78,8 @@ const styles = stylex.create({
     flexDirection: 'column',
     alignItems: 'center',
     gap: spacing.md,
-    // Figma: 130px under the top bar (the screen's own 24px gap is already there).
-    paddingTop: `calc(130px - ${spacing.md})`,
+    // Figma: 130px under the top bar (the fill layout's own 16px gap is already there).
+    paddingTop: `calc(130px - ${spacing.sm})`,
   },
   // Hue's spot: the still image's size, so the screen doesn't shift when the animation takes over.
   hueBox: {

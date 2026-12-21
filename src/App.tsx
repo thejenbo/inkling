@@ -188,8 +188,11 @@ function PartyView({
   return (
     <>
       {screen}
-      {/* Under the top bar (the safe area, 8px, the 40px bar, 8px). */}
-      <ToastRegion placement="top-left" topOffset="calc(env(safe-area-inset-top) + 56px)" />
+      {/*
+        Figma: 16px under the top bar, which ends 48px under the safe area (8px, then the 40px bar). Themis adds its
+        own 24px edge and the safe area to this offset, so 40px puts toasts at 64px.
+      */}
+      <ToastRegion placement="top-left" topOffset="40px" />
     </>
   );
 }

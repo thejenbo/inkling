@@ -55,6 +55,8 @@ const styles = stylex.create({
   columnFill: {
     height: '100dvh',
     justifyContent: 'flex-start',
+    // Figma: the picker's banner sits 16px under the top bar, like a toast.
+    gap: spacing.sm,
   },
   top: { display: 'flex' },
   bottom: {
