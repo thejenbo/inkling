@@ -12,7 +12,7 @@ import { HueWelcome } from '../hue/HueWelcome';
 // Hue pops up a second after the screen appears, so the page has settled and the pop isn't lost to loading.
 const HUE_DELAY_MS = 1_000;
 // His line follows a beat after he shows up (Jenny, 2026-12-21).
-const SPEECH_BEAT_MS = 600;
+const SPEECH_BEAT_MS = 1_000;
 // If Hue's animation never starts (a stalled load), show the line anyway after this long.
 const SPEECH_FALLBACK_MS = 4_000;
 

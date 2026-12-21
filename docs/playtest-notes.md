@@ -23,7 +23,7 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
   timer runs out without you taking it back, which matters once multiplayer is real.
 
 - **Hue's line follows him in** (asked 2026-12-21). On party setup (create and join), the text beside the animated
-  Hue fades in 600ms after he starts popping up (`SPEECH_BEAT_MS` in `src/components/PartyWelcome.tsx`), instead of
+  Hue fades in 1 second after he starts popping up (`SPEECH_BEAT_MS` in `src/components/PartyWelcome.tsx`), instead of
   showing before him. With reduced motion, or the still Hue, it's there from the start; if the animation never
   starts, it shows after 4 seconds.
 
