@@ -23,8 +23,14 @@ interface TourTooltipProps {
   children: ReactNode;
   /** Under the text: "Whoops, not yet!" on the crew tip. */
   caption?: ReactNode;
-  /** Escape: skip the tour, or close the tip. */
+  /** Escape (and, if `dismissable`, its × or a tap outside it): skip the tour, or close the tip. */
   onDismiss: () => void;
+  /**
+   * Themis's × in the top-right corner, and close on a tap outside the tip. For the "No problem!" tip, which has no
+   * buttons of its own (Jenny, 2026-12-21); the tour's steps close with their buttons instead.
+   * @default false
+   */
+  dismissable?: boolean;
   onSkip?: () => void;
   onPrev?: () => void;
   onNext?: () => void;
@@ -32,8 +38,8 @@ interface TourTooltipProps {
 }
 
 /**
- * Figma "TooltipMutation": a tour tip. A Themis DismissableTooltip without its close button, with Inkling's title row
- * ("try it" tag, step count) and footer ("Skip tour", Prev, Next).
+ * Figma "TooltipMutation": a tour tip. A Themis DismissableTooltip (without its close button unless `dismissable`),
+ * with Inkling's title row ("try it" tag, step count) and footer ("Skip tour", Prev, Next).
  */
 export function TourTooltip({
   targetRef,
@@ -44,6 +50,7 @@ export function TourTooltip({
   children,
   caption,
   onDismiss,
+  dismissable = false,
   onSkip,
   onPrev,
   onNext,
@@ -56,7 +63,8 @@ export function TourTooltip({
       isOpen
       onOpenChange={(open) => !open && onDismiss()}
       placement={placement}
-      showCloseButton={false}
+      showCloseButton={dismissable}
+      closeOnInteractOutside={dismissable}
       xstyle={styles.box}
       title={
         <span {...stylex.props(styles.titleRow)}>

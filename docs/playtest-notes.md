@@ -1,0 +1,60 @@
+# Playtest notes
+
+Things Jenny noticed while using the prototype on her phone, to pick up later. Newest first. When an item is done,
+move it to **Done** with the date and what changed.
+
+Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iPhone; Safari may differ.
+
+## Open
+
+### Coloring
+
+- **Dropper to reuse a color** (2026-12-18). Jenny keeps wanting to pick up a color already on the page, beyond the
+  recent colors strip. Maybe a later phase. Stopgap: more recent color slots, say 12 instead of 8 (one number,
+  `SLOTS` in `src/components/RecentColors.tsx`; the strip stays 192px wide and scrolls).
+- **Jittery linework when zoomed far in** (2026-12-18). The line art's edges wobble at high zoom (now up to 10×). It
+  comes from the tracing, so the fix is in the art: find a Vectorcraft tracing setting that smooths edges without
+  losing much detail, then re-export and re-run `scripts/import-page.mjs`.
+
+## Done
+
+- **"No problem!" tip can be closed** (asked 2026-12-21). The tip after turning down or skipping the tour now has
+  Themis's × at its top right (level with the title) and closes on a tap outside, as well as after 6 seconds.
+
+- **Your done check shows right away** (asked 2026-12-21). Tapping "i'm done" puts the check on your own avatar at
+  once, on your phone only. The party, and everyone else's top bar, still hears it only when the toast's 10-second
+  timer runs out without you taking it back, which matters once multiplayer is real.
+
+- **Hue's line follows him in** (asked 2026-12-21). On party setup (create and join), the text beside the animated
+  Hue fades in 1 second after he starts popping up (`SPEECH_BEAT_MS` in `src/components/PartyWelcome.tsx`), instead of
+  showing before him. With reduced motion, or the still Hue, it's there from the start; if the animation never
+  starts, it shows after 4 seconds.
+
+- **Create party card too tall** (reported 2026-12-18, fixed 2026-12-21). On screens under 800px tall (a phone
+  browser's bars showing), setup tightens: the medium name splotch, 16px gaps instead of 24 in the card, under the top
+  bar, between the swatch rows and at the bottom, and 16px card padding. Setup now fits a 660px-tall screen (about
+  what mobile Chrome leaves on an iPhone) without scrolling; Figma's spacing stays on taller screens. The lobby
+  shares the card and tightens too, but still scrolls by about 26px at 660.
+- **Picker banner counts down** (asked 2026-12-21). The nudge's seconds follow the timer ("10 seconds left, or let
+  Hue choose for you." at 0:10); screen readers hear it once, when it starts.
+
+- **Two toasts at once while picking** (reported 2026-12-18, fixed 2026-12-21). The 30-second nudge toast landed on
+  top of the picker banner. Jenny chose to fold it in: at 0:30 the banner's text becomes "30 seconds left, or let Hue
+  choose for you." (keeping "pick for me"), with a timer strip draining along its bottom like a Themis toast's.
+
+- **Gap between the top bar and a toast is too big** (reported and fixed 2026-12-18). Toasts sat 32px under the bar;
+  Figma has 16px. Inkling's offset assumed it was the whole distance, but Themis's ToastRegion adds its own 24px edge
+  and the safe area (which was counted twice on phones with one). The picker's banner moves up to 16px under the
+  bar as well, so it lines up with the toasts; the waiting screen stays where it was.
+
+- **Undo, redo and help buttons could be bigger** (reported and fixed 2026-12-18). Undo and redo were 36px, smaller
+  than Figma's 40px (the size math assumed Themis's border added to the button); now 40px. Help was Figma's 32px
+  "?"; Jenny chose the spec's version instead, a 40px "?" labeled "help", matching undo and redo. All three share
+  `src/components/DoodleLabel.tsx`.
+
+- **Reveal frames too big for the phone** (reported and fixed 2026-12-18). The slide was laid out at Figma's fixed
+  size (388 × 500, for an 852-tall screen), so in a phone browser Hue overlapped the frame and the react button.
+  Now the slide (frame, splotch, stickers, sparkles) and Hue shrink together to fit the space under the top bar, so
+  Hue stays clear of the dots; the react button stays full size. The gallery shrinks to stay above the dots too (it
+  used to run into "continue the party" on short screens). Figma's sizes still apply when there's room. The math is
+  in `src/revealLayout.ts`.

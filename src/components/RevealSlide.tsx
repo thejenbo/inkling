@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import sparkles from '../assets/frames/sparkles.svg';
 import type { Sticker } from '../party';
+import { REVEAL } from '../revealLayout';
 import { STICKERS } from '../party';
 import { NameSplotch } from './NameSplotch';
 import { type FrameShape, frameHeight, ResultFrame } from './ResultFrame';
@@ -20,49 +21,62 @@ interface RevealSlideProps {
   stickers: Record<Sticker, StickerSender[]>;
   /** Present while the viewer can still react (they colored this round and haven't moved on to the gallery). */
   react?: { pageName: string; sent: ReadonlySet<Sticker>; onReact: (sticker: Sticker) => void };
+  /**
+   * How much to shrink the slide to fit a shorter screen (1 is Figma's size; see `revealScale` in src/revealLayout.ts). The react button
+   * stays full size, so it's still easy to tap.
+   */
+  scale?: number;
 }
 
 /**
  * Figma "Framed User Result": one player's page in its frame, their name splotch on top, everyone's stickers in the
- * corners, and the react button below. Laid out on Figma's 388 × 500 box.
+ * corners, and the react button below. Laid out on Figma's 388 × 500 box, scaled down as a whole on shorter screens.
  *
  * Figma also has "save" and "share" buttons here; downloads and sharing are Later in the spec, so they're left out
  * (logged in docs/discrepancies.md).
  */
-export function RevealSlide({ shape, ownerName, ownerColor, page, stickers, react }: RevealSlideProps) {
+export function RevealSlide({ shape, ownerName, ownerColor, page, stickers, react, scale = 1 }: RevealSlideProps) {
   const [open, setOpen] = useState<Sticker | null>(null);
   const frame = LAYOUT[shape];
   return (
-    <div {...stylex.props(styles.root)}>
-      <img src={sparkles} alt="" width={390} height={273} {...stylex.props(styles.sparkles)} />
-      <div {...stylex.props(styles.frame)} style={{ top: frame.frameTop }}>
-        <ResultFrame shape={shape} width={FRAME_WIDTH}>
-          {page}
-        </ResultFrame>
+    <div {...stylex.props(styles.root)} style={{ width: SLIDE_WIDTH * scale, height: SLIDE_HEIGHT * scale }}>
+      <div {...stylex.props(styles.art)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
+        <img src={sparkles} alt="" width={390} height={273} {...stylex.props(styles.sparkles)} />
+        <div {...stylex.props(styles.frame)} style={{ top: frame.frameTop }}>
+          <ResultFrame shape={shape} width={FRAME_WIDTH}>
+            {page}
+          </ResultFrame>
+        </div>
+        <div {...stylex.props(styles.splotch)} style={{ left: frame.splotch.x, top: frame.splotch.y }}>
+          <NameSplotch shape={shape} size="medium" label={ownerName} identityColor={ownerColor} />
+        </div>
+        {STICKERS.map((s) =>
+          stickers[s].length > 0 ? (
+            <StickerStack
+              key={s}
+              sticker={s}
+              senders={stickers[s]}
+              isOpen={open === s}
+              onToggle={() => setOpen((o) => (o === s ? null : s))}
+              spot={SPOTS[s]}
+            />
+          ) : null,
+        )}
       </div>
-      <div {...stylex.props(styles.splotch)} style={{ left: frame.splotch.x, top: frame.splotch.y }}>
-        <NameSplotch shape={shape} size="medium" label={ownerName} identityColor={ownerColor} />
-      </div>
-      {STICKERS.map((s) =>
-        stickers[s].length > 0 ? (
-          <StickerStack
-            key={s}
-            sticker={s}
-            senders={stickers[s]}
-            isOpen={open === s}
-            onToggle={() => setOpen((o) => (o === s ? null : s))}
-            spot={SPOTS[s]}
-          />
-        ) : null,
-      )}
       {react && (
-        <div {...stylex.props(styles.actions)}>
+        <div {...stylex.props(styles.actions)} style={{ right: ACTIONS_RIGHT * scale, top: ACTIONS_TOP * scale }}>
           <ReactButton pageName={react.pageName} sent={react.sent} onReact={react.onReact} />
         </div>
       )}
     </div>
   );
 }
+
+const SLIDE_WIDTH = REVEAL.slideWidth;
+const SLIDE_HEIGHT = REVEAL.slideHeight;
+// Figma: the actions row is right-aligned with 48px padding; react is the only action, so it takes the end.
+const ACTIONS_RIGHT = 48;
+const ACTIONS_TOP = 460;
 
 // From the four Figma reveal frames: every frame ends at y 476 (16px under the actions row), and each splotch sits on
 // its frame's top edge, this far above it. Jenny's resized frames differ in height, so where each starts follows from
@@ -94,9 +108,17 @@ const SPOTS: Record<Sticker, StackSpot> = {
 const styles = stylex.create({
   root: {
     position: 'relative',
+    flexShrink: 0,
+  },
+  // Everything but the react button, laid out at Figma's size and scaled from the top left.
+  art: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    // REVEAL.slideWidth and slideHeight (StyleX can't read an imported value here).
     width: '388px',
     height: '500px',
-    flexShrink: 0,
+    transformOrigin: '0 0',
   },
   sparkles: {
     position: 'absolute',
@@ -115,8 +137,5 @@ const styles = stylex.create({
   },
   actions: {
     position: 'absolute',
-    // Figma: the actions row is right-aligned with 48px padding; react is the only action, so it takes the end.
-    right: '48px',
-    top: '460px',
   },
 });

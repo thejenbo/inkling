@@ -214,7 +214,13 @@ export function useColoringTour(targets: TourTargets, { welcome }: { welcome?: b
         </div>
       )}
       {state.kind === 'skipped' && (
-        <TourTooltip targetRef={targets.help} placement="top" title="No problem!" onDismiss={() => go({ kind: 'off' })}>
+        <TourTooltip
+          targetRef={targets.help}
+          placement="top"
+          title="No problem!"
+          dismissable
+          onDismiss={() => go({ kind: 'off' })}
+        >
           You can always access the tour later by pressing the ? button.
         </TourTooltip>
       )}

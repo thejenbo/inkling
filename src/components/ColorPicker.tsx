@@ -65,7 +65,8 @@ const styles = stylex.create({
     display: 'grid',
     gridTemplateColumns: `repeat(4, ${SWATCH})`,
     justifyContent: 'space-between',
-    rowGap: spacing.md,
+    // Tighter on short screens (SHORT_SCREEN in src/hooks/useMediaQuery.ts), so setup fits without scrolling.
+    rowGap: { default: spacing.md, '@media (max-height: 800px)': spacing.sm },
   },
   radio: {
     display: 'block',

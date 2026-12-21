@@ -105,9 +105,15 @@ export function ColoringScreen({
   // The done toast's picture of the button acts like the button; it calls the latest toggle.
   const toggleDoneRef = useRef<(on: boolean) => void>(() => {});
 
+  // The crew's done checks. Yours shows as soon as you tap "i'm done", on your phone only: the party hears it (and
+  // everyone else sees it) once the done toast's timer runs out without you taking it back.
   const players = useMemo(
-    () => seatedPlayers(state).map((p) => ({ ...p, done: round?.participants[p.id]?.done ?? false })),
-    [state, round],
+    () =>
+      seatedPlayers(state).map((p) => ({
+        ...p,
+        done: (round?.participants[p.id]?.done ?? false) || (p.id === me && grace),
+      })),
+    [state, round, me, grace],
   );
 
   // Usually loaded already (the picker's choice starts it loading); the page area stays empty until it arrives.

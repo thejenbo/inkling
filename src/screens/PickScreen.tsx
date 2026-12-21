@@ -1,6 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
-import { toast } from 'themis-ds';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 
 import { CategoryTabs } from '../components/CategoryTabs';
@@ -34,21 +32,8 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
   const send = connection.send.bind(connection);
   usePreloadPage(phase?.previewPageId);
 
-  // Spec: at 0:30 the picker gets a nudge. Once per pick; it goes away with this screen.
-  const nudge = useRef<string | null>(null);
-  useEffect(() => {
-    if (msLeft === null || nudge.current !== null || msLeft > RULES.pickNudgeMs) return;
-    nudge.current = toast.show({
-      description: '30 seconds left, or let Hue choose for you.',
-      action: { label: 'pick for me', onAction: () => void send({ type: 'chooseForMe' }) },
-    });
-  }, [msLeft, send]);
-  useEffect(
-    () => () => {
-      if (nudge.current !== null) toast.close(nudge.current);
-    },
-    [],
-  );
+  // Spec: at 0:30 the picker gets a nudge. The banner turns into it (not a second toast over it).
+  const nudge = msLeft !== null && msLeft <= RULES.pickNudgeMs ? { durationMs: RULES.pickNudgeMs, msLeft } : null;
 
   if (!phase || !me) return null;
   const pages = PAGES.filter((p) => phase.tab === 'all' || p.category === phase.tab);
@@ -67,7 +52,7 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
       }
     >
       <div {...stylex.props(styles.content)}>
-        <PickerBanner identityColor={me.color} onPickForMe={() => void send({ type: 'chooseForMe' })} />
+        <PickerBanner identityColor={me.color} onPickForMe={() => void send({ type: 'chooseForMe' })} nudge={nudge} />
         <CategoryTabs value={phase.tab} onChange={(tab) => void send({ type: 'openTab', tab })} />
         <div {...stylex.props(styles.scroller)}>
           <PageGrid pages={pages} selected={selected} onSelect={(pageId) => void send({ type: 'previewPage', pageId })} />
