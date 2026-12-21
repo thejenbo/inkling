@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
@@ -10,6 +11,10 @@ import { HueWelcome } from '../hue/HueWelcome';
 
 // Hue pops up a second after the screen appears, so the page has settled and the pop isn't lost to loading.
 const HUE_DELAY_MS = 1_000;
+// His line follows a beat after he shows up (Jenny, 2026-12-21).
+const SPEECH_BEAT_MS = 600;
+// If Hue's animation never starts (a stalled load), show the line anyway after this long.
+const SPEECH_FALLBACK_MS = 4_000;
 
 interface PartyWelcomeProps {
   hue: 'party' | 'party invite';
@@ -34,6 +39,16 @@ interface PartyWelcomeProps {
 /** Hue peeking over the card, with his line beside him. Shared by the setup and lobby screens. */
 export function PartyWelcome({ hue, children, layout = 'setup', animated = false, confetti = 0 }: PartyWelcomeProps) {
   const still = <HueWelcome variant={hue} mirrored />;
+  // With the animated Hue, his line waits for him, then fades in a beat later. The still Hue (reduced motion, or not
+  // animated) is there from the start, and so is his line.
+  const [waits] = useState(() => animated && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hueShown, setHueShown] = useState(!waits);
+  const [speechShown, setSpeechShown] = useState(!waits);
+  useEffect(() => {
+    if (speechShown) return;
+    const timer = setTimeout(() => setSpeechShown(true), hueShown ? SPEECH_BEAT_MS : SPEECH_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [hueShown, speechShown]);
   return (
     <div {...stylex.props(styles.welcome)}>
       <div {...stylex.props(styles.hue, animated && styles.hueRive)}>
@@ -44,17 +59,26 @@ export function PartyWelcome({ hue, children, layout = 'setup', animated = false
             delayMs={HUE_DELAY_MS}
             triggers={{ confetti }}
             xstyle={styles.riveCanvas}
+            onAppear={() => setHueShown(true)}
           />
         ) : (
           still
         )}
       </div>
-      <p {...stylex.props(styles.speech, layout === 'lobby' && styles.speechLobby)} aria-live="polite">
+      <p
+        {...stylex.props(styles.speech, layout === 'lobby' && styles.speechLobby, !speechShown && styles.speechHidden, waits && speechShown && styles.speechIn)}
+        aria-live="polite"
+      >
         {children}
       </p>
     </div>
   );
 }
+
+const speechInKeyframes = stylex.keyframes({
+  from: { opacity: 0, transform: 'translateY(4px)' },
+  to: { opacity: 1, transform: 'none' },
+});
 
 const styles = stylex.create({
   welcome: {
@@ -94,6 +118,18 @@ const styles = stylex.create({
     fontSize: font.sizeSm,
     lineHeight: font.lineHeightSm,
     color: color.text,
+  },
+  // Hidden until it's time (and out of the accessibility tree, so it's read as it appears).
+  speechHidden: { visibility: 'hidden' },
+  // Fades and rises a little into place; just appears with reduced motion.
+  speechIn: {
+    animationName: {
+      default: speechInKeyframes,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: duration.slow,
+    animationTimingFunction: easing.standard,
+    animationFillMode: 'both',
   },
   speechLobby: {
     width: '171px',
