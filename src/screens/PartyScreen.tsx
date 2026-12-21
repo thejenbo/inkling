@@ -46,11 +46,15 @@ const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    // Tighter on short screens (SHORT_SCREEN in src/hooks/useMediaQuery.ts), so setup fits without scrolling.
+    gap: { default: spacing.md, '@media (max-height: 800px)': spacing.sm },
     paddingInline: spacing.md,
     // Safe areas (handoff: Build notes). The home swipe triggers above the reported inset, hence the extra 10px.
     paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
-    paddingBottom: `max(${spacing.xl}, calc(env(safe-area-inset-bottom) + 10px))`,
+    paddingBottom: {
+      default: `max(${spacing.xl}, calc(env(safe-area-inset-bottom) + 10px))`,
+      '@media (max-height: 800px)': `max(${spacing.sm}, calc(env(safe-area-inset-bottom) + 10px))`,
+    },
   },
   columnFill: {
     height: '100dvh',

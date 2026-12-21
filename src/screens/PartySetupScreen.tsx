@@ -10,6 +10,7 @@ import { PartyButton } from '../components/PartyButton';
 import { PartyCard } from '../components/PartyCard';
 import { PartyToolbar } from '../components/PartyToolbar';
 import { PartyWelcome } from '../components/PartyWelcome';
+import { SHORT_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 import { defaultColorForSeat, identityColor, type IdentityColorId } from '../identity';
 import { PartyScreen } from './PartyScreen';
 
@@ -57,6 +58,9 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
 
   const trimmed = name.trim();
   const myColor = identityColor(colorId);
+  // On a short screen (a phone browser's bars showing) the name preview is the medium splotch, so the card fits.
+  const shortScreen = useMediaQuery(SHORT_SCREEN);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (trimmed) onSubmit({ name: trimmed, color: colorId });
@@ -71,7 +75,12 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
       </PartyWelcome>
 
       <PartyCard onSubmit={submit} data-testid="party-setup-card">
-        <NameSplotch shape={splotchForSeat(seat)} label={trimmed || 'your name'} identityColor={myColor} />
+        <NameSplotch
+          shape={splotchForSeat(seat)}
+          size={shortScreen ? 'medium' : 'large'}
+          label={trimmed || 'your name'}
+          identityColor={myColor}
+        />
         <TextInput
           label="your name"
           placeholder="your name"

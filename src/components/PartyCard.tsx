@@ -36,8 +36,9 @@ const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
+    // Tighter on short screens (SHORT_SCREEN in src/hooks/useMediaQuery.ts), so setup fits without scrolling.
+    gap: { default: spacing.md, '@media (max-height: 800px)': spacing.sm },
+    padding: { default: spacing.md, '@media (max-height: 800px)': spacing.sm },
     backgroundColor: color.background,
     borderStyle: 'solid',
     borderWidth: borderWidth.widthMd,
