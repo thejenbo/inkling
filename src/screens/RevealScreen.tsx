@@ -15,6 +15,7 @@ import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
 import { PAGES, type PartyConnection, type PartyState, RULES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
+import { revealDotsTop, revealGalleryScale, revealScale } from '../revealLayout';
 import { type PageArt, usePageArt } from '../pages';
 import { ToastLine } from '../toastLine';
 import { inkling } from '../tokens/inkling.stylex';
@@ -48,6 +49,19 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // Stickers that land after this moment pop in; ones already on the pages don't.
   const [openedAt] = useState(() => connection.serverNow());
   useEffect(() => () => line.clear(), [line]);
+
+  // Shrink the slides and Hue to fit the space under the top bar (a phone browser's bars take some of it).
+  const stage = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const measure = () => setScale(revealScale({ width: el.clientWidth, height: el.clientHeight }));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const scroller = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -117,7 +131,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
         <PartyToolbar players={crew} onExit={onExit} confirmExit />
       </div>
 
-      <div {...stylex.props(styles.stage)}>
+      <div ref={stage} {...stylex.props(styles.stage)}>
         <div
           ref={scroller}
           onScroll={onScroll}
@@ -143,6 +157,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
                   ownerColor={p.ownerColor}
                   page={p.picture}
                   stickers={p.stickers}
+                  scale={scale}
                   react={
                     canReact
                       ? {
@@ -154,7 +169,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
                   }
                 />
               </div>
-              <div {...stylex.props(styles.hue)}>
+              <div {...stylex.props(styles.hue)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
                 <HueReaction pose={HUE_REACTIONS[i % HUE_REACTIONS.length]!} />
               </div>
             </section>
@@ -168,7 +183,9 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
             data-testid="reveal-slide-gallery"
           >
             <div {...stylex.props(styles.galleryBody)}>
-              <Gallery pages={pages} onOpen={goTo} />
+              <div {...stylex.props(styles.galleryScale)} style={scale === 1 ? undefined : { transform: `scale(${revealGalleryScale(scale)})` }}>
+                <Gallery pages={pages} onOpen={goTo} />
+              </div>
             </div>
             <div {...stylex.props(styles.bottom)}>
               <PartyButton
@@ -185,7 +202,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
           </section>
         </div>
 
-        <div {...stylex.props(styles.indicators)}>
+        <div {...stylex.props(styles.indicators)} style={{ top: revealDotsTop(scale) }}>
           <div {...stylex.props(styles.indicatorsInner)}>
             <SlideIndicators
               slides={slides}
@@ -242,9 +259,8 @@ function revealPages(state: PartyState, me: string, openedAt: number, art: PageA
   });
 }
 
-// Figma: the slide starts 16px under the top bar; the dots sit 24px under its 500px box.
+// Figma: the slide starts 16px under the top bar (REVEAL.slideTop in src/revealLayout.ts, which places the dots).
 const SLIDE_TOP = 16;
-const DOTS_TOP = SLIDE_TOP + 500 + 24;
 
 const styles = stylex.create({
   screen: {
@@ -293,19 +309,22 @@ const styles = stylex.create({
     justifyContent: 'center',
     paddingTop: `${SLIDE_TOP}px`,
   },
-  // Figma: Hue peeks up from the bottom edge, 24px in from the right.
+  // Figma: Hue peeks up from the bottom edge, 24px in from the right. Shrinks with the slide, staying in that corner.
   hue: {
     position: 'absolute',
     right: spacing.md,
     bottom: 0,
     lineHeight: 0,
+    transformOrigin: '100% 100%',
   },
   galleryBody: {
     display: 'flex',
     justifyContent: 'center',
-    // Figma: the gallery starts 32px under the top bar.
+    // Figma: the gallery starts 32px under the top bar (REVEAL.galleryTop).
     paddingTop: '32px',
   },
+  // Shrinks with the slides, from its top middle, to stay above the dots.
+  galleryScale: { transformOrigin: '50% 0' },
   bottom: {
     position: 'absolute',
     left: spacing.md,
@@ -314,7 +333,6 @@ const styles = stylex.create({
   },
   indicators: {
     position: 'absolute',
-    top: `${DOTS_TOP}px`,
     left: 0,
     right: 0,
     display: 'flex',
