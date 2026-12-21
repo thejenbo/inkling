@@ -15,11 +15,18 @@ const HUE_DELAY_MS = 1_000;
 const SPEECH_BEAT_MS = 1_000;
 // If Hue's animation never starts (a stalled load), show the line anyway after this long.
 const SPEECH_FALLBACK_MS = 4_000;
+// How long each intro line stays before the next (time to read a short sentence).
+const INTRO_LINE_MS = 3_000;
 
 interface PartyWelcomeProps {
   hue: 'party' | 'party invite';
-  /** What Hue says, next to him. */
+  /** What Hue says, next to him (after `intro`, if any; it then stays). */
   children: ReactNode;
+  /**
+   * Lines Hue says first, one at a time, a few seconds each, before `children`: for example introducing himself to
+   * someone opening an invite. The speech area holds about three short lines, so they take turns rather than stack.
+   */
+  intro?: readonly string[];
   /**
    * The speech's width and right inset differ per screen in Figma: 146px flush right on setup, 171px 3px in on the
    * lobby (where the card is 338px, not the full 345px).
@@ -37,7 +44,14 @@ interface PartyWelcomeProps {
 }
 
 /** Hue peeking over the card, with his line beside him. Shared by the setup and lobby screens. */
-export function PartyWelcome({ hue, children, layout = 'setup', animated = false, confetti = 0 }: PartyWelcomeProps) {
+export function PartyWelcome({
+  hue,
+  children,
+  intro = [],
+  layout = 'setup',
+  animated = false,
+  confetti = 0,
+}: PartyWelcomeProps) {
   const still = <HueWelcome variant={hue} mirrored />;
   // With the animated Hue, his line waits for him, then fades in a beat later. The still Hue (reduced motion, or not
   // animated) is there from the start, and so is his line.
@@ -49,6 +63,14 @@ export function PartyWelcome({ hue, children, layout = 'setup', animated = false
     const timer = setTimeout(() => setSpeechShown(true), hueShown ? SPEECH_BEAT_MS : SPEECH_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [hueShown, speechShown]);
+
+  // Which intro line he's on; past the last one, `children`.
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (!speechShown || step >= intro.length) return;
+    const timer = setTimeout(() => setStep((s) => s + 1), INTRO_LINE_MS);
+    return () => clearTimeout(timer);
+  }, [speechShown, step, intro.length]);
   return (
     <div {...stylex.props(styles.welcome)}>
       <div {...stylex.props(styles.hue, layout === 'lobby' && styles.hueLobby, animated && styles.hueRive)}>
@@ -66,10 +88,13 @@ export function PartyWelcome({ hue, children, layout = 'setup', animated = false
         )}
       </div>
       <p
-        {...stylex.props(styles.speech, layout === 'lobby' && styles.speechLobby, !speechShown && styles.speechHidden, waits && speechShown && styles.speechIn)}
+        {...stylex.props(styles.speech, layout === 'lobby' && styles.speechLobby, !speechShown && styles.speechHidden)}
         aria-live="polite"
       >
-        {children}
+        {/* Each line fades in as he says it (keyed by step, so the next line fades in too). */}
+        <span key={step} {...stylex.props(styles.line, speechShown && (waits || step > 0) && styles.speechIn)}>
+          {step < intro.length ? intro[step] : children}
+        </span>
       </p>
     </div>
   );
@@ -122,6 +147,7 @@ const styles = stylex.create({
     lineHeight: font.lineHeightSm,
     color: color.text,
   },
+  line: { display: 'block' },
   // Hidden until it's time (and out of the accessibility tree, so it's read as it appears).
   speechHidden: { visibility: 'hidden' },
   // Fades and rises a little into place; just appears with reduced motion.

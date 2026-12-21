@@ -18,6 +18,12 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue introduces himself on invites; his lines are capitalized** (asked 2026-12-21). Opening an invite link, Hue's
+  speech stays empty until he's waved, then says "Hi! I'm Hue, your coloring party host!", "You've been invited to
+  join <name>'s coloring party!", and "Enter your name and choose a color to join the party.", 3 seconds each (the last
+  stays; `INTRO_LINE_MS` in `src/components/PartyWelcome.tsx`). His lines on setup and in the lobby are now in
+  sentence case.
+
 - **Lobby fits at 660px, with the waving Hue** (asked 2026-12-21). On short screens the lobby's four splotches sit
   closer together (the crew area goes from 305 to 270px; they keep their size), so it fits 660px without scrolling.
   The lobby's Hue is now the animated invite wave, as on the join screen, since inviting friends is its main job.

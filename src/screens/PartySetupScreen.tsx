@@ -68,10 +68,23 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
 
   return (
     <PartyScreen top={<PartyToolbar players={mode.kind === 'join' ? mode.players : []} onExit={onExit} />}>
-      <PartyWelcome hue={mode.kind === 'join' ? 'party invite' : 'party'} animated confetti={confetti}>
+      {/*
+        Opening an invite, Hue introduces himself first, so he's known before he "picks a page" for anyone later on
+        (Jenny, 2026-12-21).
+      */}
+      <PartyWelcome
+        hue={mode.kind === 'join' ? 'party invite' : 'party'}
+        animated
+        confetti={confetti}
+        intro={
+          mode.kind === 'join'
+            ? ['Hi! I’m Hue, your coloring party host!', `You’ve been invited to join ${mode.hostName}’s coloring party!`]
+            : undefined
+        }
+      >
         {mode.kind === 'join'
-          ? `you’ve been invited to join ${mode.hostName}’s coloring party!`
-          : 'enter your name and pick a color for this party!'}
+          ? 'Enter your name and choose a color to join the party.'
+          : 'Enter your name and pick a color for this party!'}
       </PartyWelcome>
 
       <PartyCard onSubmit={submit} data-testid="party-setup-card">
