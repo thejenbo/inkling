@@ -90,8 +90,8 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
           // The arrow means "the party moves forward"; not while waiting on someone else.
           arrow={counting || isPicker}
           fullWidth
+          // Disabled, and looking it, once the countdown starts: the party starts on its own (Jenny, 2026-12-21).
           isDisabled={counting || !canStart}
-          statusLook={counting}
           onPress={() => void connection.send({ type: 'startRound' })}
           data-testid="lobby-start"
         >

@@ -18,6 +18,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Countdown button looks disabled** (asked 2026-12-21). In the lobby, "starting in 9..." is faded as well as
+  unpressable: the party starts on its own.
+
 - **White outline on identity text** (asked 2026-12-21). Labels on identity-color buttons and the initials in the
   avatar chips have a thin white outline around the black letters.
 

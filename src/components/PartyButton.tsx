@@ -19,11 +19,6 @@ interface PartyButtonProps extends Omit<ButtonProps, 'variant' | 'tone' | 'iconR
   arrow?: boolean;
   /** Stretch to the width of the container. */
   fullWidth?: boolean;
-  /**
-   * Keep the full identity color while disabled, for a `user` button that shows a status rather than an action
-   * (Figma: "starting in 9…" during the lobby countdown). It still can't be pressed.
-   */
-  statusLook?: boolean;
   children: ReactNode;
 }
 
@@ -40,13 +35,12 @@ export function PartyButton({
   identityColor,
   arrow = false,
   fullWidth = false,
-  statusLook = false,
   size = 'medium',
   children,
   ...props
 }: PartyButtonProps) {
   const isUser = voice === 'user';
-  const faded = isUser && props.isDisabled && !statusLook;
+  const faded = isUser && props.isDisabled;
   return (
     <IdentityScope color={isUser ? (identityColor ?? null) : null} headingLabels>
       <Button
@@ -56,7 +50,7 @@ export function PartyButton({
         size={size}
         iconRight={arrow ? <img src={arrowRight} alt="" width={35} height={10} {...stylex.props(styles.arrow, faded && styles.faded)} /> : undefined}
         xstyle={fullWidth ? styles.fullWidth : undefined}
-        disabledXstyle={isUser ? (statusLook ? identityDisabled.status : identityDisabled.surface) : undefined}
+        disabledXstyle={isUser ? identityDisabled.surface : undefined}
       >
         {/* On an identity color, the black label gets a thin white outline (Jenny, 2026-12-21), like the name splotches'. */}
         {isUser ? <span {...stylex.props(styles.outlined)}>{children}</span> : children}
@@ -86,11 +80,5 @@ const identityDisabled = stylex.create({
     backgroundColor: `color-mix(in srgb, ${color.background} 70%, ${primitive.grayscale000})`,
     color: `color-mix(in srgb, ${color.text} 70%, transparent)`,
     '::after': { borderColor: primitive.grayscale700 },
-  },
-  // The enabled colors, for `statusLook`.
-  status: {
-    backgroundColor: color.background,
-    color: color.text,
-    '::after': { borderColor: color.border },
   },
 });
