@@ -51,7 +51,7 @@ export function PartyWelcome({ hue, children, layout = 'setup', animated = false
   }, [hueShown, speechShown]);
   return (
     <div {...stylex.props(styles.welcome)}>
-      <div {...stylex.props(styles.hue, animated && styles.hueRive)}>
+      <div {...stylex.props(styles.hue, layout === 'lobby' && styles.hueLobby, animated && styles.hueRive)}>
         {animated ? (
           <HueAnimation
             animation={hue === 'party' ? 'party wave' : 'party invite wave'}
@@ -90,6 +90,9 @@ const styles = stylex.create({
     // In Figma Hue starts 11px from the screen edge, 13px left of the content column.
     marginInlineStart: `calc(11px - ${spacing.md})`,
   },
+  // The lobby's card is narrower (338px, so 3.5px further in), which put the waving arm over the card's rounded
+  // corner, where its cut-off end showed. 8px further right, it comes down on the card's straight top edge.
+  hueLobby: { marginInlineStart: `calc(19px - ${spacing.md})` },
   // The Rive canvas is taller than Hue's frame (room for confetti above) and sits on its bottom edge.
   hueRive: {
     position: 'relative',

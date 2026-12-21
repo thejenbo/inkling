@@ -76,7 +76,8 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
         />
       }
     >
-      <PartyWelcome hue="party invite" layout="lobby">
+      {/* The invite wave: inviting friends (the link above the crew) is the lobby's main job. */}
+      <PartyWelcome hue="party invite" layout="lobby" animated>
         {speech}
       </PartyWelcome>
 

@@ -32,18 +32,22 @@ const styles = stylex.create({
   area: {
     position: 'relative',
     width: '100%',
-    height: '305px',
+    // Shorter on short screens (SHORT_SCREEN in src/hooks/useMediaQuery.ts), so the lobby fits without scrolling.
+    height: { default: '305px', '@media (max-height: 800px)': '270px' },
   },
   place: { position: 'absolute' },
 });
 
-// Positions inside the 284 × 305 area, from Figma. Splotches may hang over its edges, as in the design.
+// Positions inside the 284 × 305 area, from Figma. Splotches may hang over its edges, as in the design. On short
+// screens the area is 270px tall and the splotches move closer together (about 0.85 of Figma's spacing; they keep
+// their size and still don't cover each other's names).
+const SHORT = '@media (max-height: 800px)';
 const placeStyles = stylex.create({
   a: { left: '-1px', top: 0 },
-  b: { left: '126px', top: '31px' },
-  c: { left: '-20px', top: '134px' },
-  d: { left: '116px', top: '190px' },
-  bOpen: { top: '36px' },
+  b: { left: '126px', top: { default: '31px', [SHORT]: '27px' } },
+  c: { left: '-20px', top: { default: '134px', [SHORT]: '115px' } },
+  d: { left: '116px', top: { default: '190px', [SHORT]: '159px' } },
+  bOpen: { top: { default: '36px', [SHORT]: '32px' } },
 });
 const places = [placeStyles.a, placeStyles.b, placeStyles.c, placeStyles.d];
 const openPlaces = [null, placeStyles.bOpen, null, null];
