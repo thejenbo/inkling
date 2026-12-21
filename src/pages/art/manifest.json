@@ -1,11 +1,20 @@
 {
   "barnyard-angels": {
-    "regions": 88
+    "regions": 87
+  },
+  "berries-cherries-n-blossoms": {
+    "regions": 73
+  },
+  "bunny-and-blossoms": {
+    "regions": 94
   },
   "butterfly-encounter": {
-    "regions": 96
+    "regions": 94
   },
   "carnival-chaos": {
-    "regions": 190
+    "regions": 184
+  },
+  "mirrored-folk-botanicals": {
+    "regions": 80
   }
 }
