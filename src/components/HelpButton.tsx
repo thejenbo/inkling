@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { IconButton } from 'themis-ds';
 
 import helpDoodle from '../assets/doodles/help.svg';
+import { DoodleLabel } from './DoodleLabel';
 
 interface HelpButtonProps {
   // A ref object rather than any Ref: Themis is linked with its own copy of React's types, whose callback refs differ.
@@ -12,7 +13,10 @@ interface HelpButtonProps {
   pulse?: boolean;
 }
 
-/** Figma's "?" above undo and redo: a small Themis outline icon button that starts the tour again. */
+/**
+ * The "?" above undo and redo, labeled "help" and the same 40px size as them (the spec's version; Figma has a
+ * smaller unlabeled one): a Themis outline icon button that starts the tour again.
+ */
 export function HelpButton({ ref, onPress, pulse = false }: HelpButtonProps) {
   return (
     <IconButton
@@ -23,7 +27,7 @@ export function HelpButton({ ref, onPress, pulse = false }: HelpButtonProps) {
       data-testid="help"
       xstyle={pulse && styles.pulse}
     >
-      <span {...stylex.props(styles.doodle)} style={{ maskImage: `url("${helpDoodle}")`, WebkitMaskImage: `url("${helpDoodle}")` }} />
+      <DoodleLabel src={helpDoodle} width={9} height={18} label="help" />
     </IconButton>
   );
 }
@@ -35,15 +39,6 @@ const pulseKeyframes = stylex.keyframes({
 });
 
 const styles = stylex.create({
-  // Drawn as a mask in the text color, like the undo and redo doodles.
-  doodle: {
-    display: 'block',
-    width: '9px',
-    height: '18px',
-    backgroundColor: 'currentColor',
-    maskSize: '100% 100%',
-    maskRepeat: 'no-repeat',
-  },
   pulse: {
     animationName: {
       default: pulseKeyframes,
