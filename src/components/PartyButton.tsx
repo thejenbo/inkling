@@ -29,7 +29,8 @@ interface PartyButtonProps extends Omit<ButtonProps, 'variant' | 'tone' | 'iconR
 
 /**
  * Figma "Button Mutation": a Themis outline Button (neutral tone, medium size) with Inkling's label font, an optional
- * doodled arrow, and, for the player's own actions, their identity color as the fill.
+ * doodled arrow, and, for the player's own actions, their identity color as the fill, with a thin white outline
+ * around the label.
  *
  * Disabled, a `user` button keeps its identity color (Figma: the color and label at 70% on white, with a dark grey
  * border) instead of Themis's grey disabled look. Inkling's own voice keeps the Themis default.
@@ -57,7 +58,8 @@ export function PartyButton({
         xstyle={fullWidth ? styles.fullWidth : undefined}
         disabledXstyle={isUser ? (statusLook ? identityDisabled.status : identityDisabled.surface) : undefined}
       >
-        {children}
+        {/* On an identity color, the black label gets a thin white outline (Jenny, 2026-12-21), like the name splotches'. */}
+        {isUser ? <span {...stylex.props(styles.outlined)}>{children}</span> : children}
       </Button>
     </IdentityScope>
   );
@@ -67,6 +69,12 @@ const styles = stylex.create({
   fullWidth: { width: '100%' },
   arrow: { display: 'block' },
   faded: { opacity: 0.7 },
+  // Painted under the letters, so 1.5px of white shows around each one without thinning it.
+  outlined: {
+    WebkitTextStrokeWidth: '3px',
+    WebkitTextStrokeColor: primitive.grayscale000,
+    paintOrder: 'stroke fill',
+  },
 });
 
 /**

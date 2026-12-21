@@ -18,6 +18,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **White outline on identity text** (asked 2026-12-21). Labels on identity-color buttons and the initials in the
+  avatar chips have a thin white outline around the black letters.
+
 - **Hue introduces himself on invites; his lines are capitalized** (asked 2026-12-21). Opening an invite link, Hue's
   speech stays empty until he's waved, then says "Hi! I'm Hue, your coloring party host!", "You've been invited to
   join <name>'s coloring party!", and "Enter your name and choose a color to join the party.", 3 seconds each (the last

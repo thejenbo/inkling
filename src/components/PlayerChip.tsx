@@ -3,6 +3,7 @@ import { Avatar } from 'themis-ds';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
+import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
@@ -21,7 +22,8 @@ export type PlayerChipProps =
 
 /**
  * Figma "Avatar Mutation": a player's chip in the top bar. A filled seat is a Themis outline Avatar in the player's
- * identity color; an open seat is a dashed "?" square (Themis avatars have no dashed style, so it's drawn here).
+ * identity color, its initial outlined in white like the identity buttons' labels; an open seat is a dashed "?" square
+ * (Themis avatars have no dashed style, so it's drawn here).
  */
 export function PlayerChip({ player }: PlayerChipProps) {
   if (!player) {
@@ -53,8 +55,16 @@ const styles = stylex.create({
     display: 'inline-flex',
     flexShrink: 0,
   },
+  // The initials get the thin white outline the identity buttons' labels have (Jenny, 2026-12-21). Themis's Avatar
+  // takes no text styles, but text stroke and paint order inherit, so they're set on this wrapper. The stroke is drawn
+  // under the letters, so 3px shows as 1.5px outside them.
+  avatar: {
+    display: 'inline-flex',
+    WebkitTextStrokeWidth: '3px',
+    WebkitTextStrokeColor: primitive.grayscale000,
+    paintOrder: 'stroke fill',
+  },
   // Still on the gallery: the chip fades; the badge stays crisp so it reads.
-  avatar: { display: 'inline-flex' },
   dimmed: { opacity: 0.5 },
   badge: {
     position: 'absolute',
