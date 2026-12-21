@@ -50,12 +50,12 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
   // A full party (round 2 on, waiting on someone still on the gallery) has nobody left to invite.
   const speech =
     openPlaces === 0
-      ? 'the crew’s all here! get ready to party!'
+      ? 'The crew’s all here! Get ready to party!'
       : counting
-        ? 'here we go! get ready to party!'
+        ? 'Here we go! Get ready to party!'
         : openPlaces === 1
-          ? 'use the link below to invite one more friend!'
-          : `use the link below to invite up to ${openPlaces} friends!`;
+          ? 'Use the link below to invite one more friend!'
+          : `Use the link below to invite up to ${openPlaces} friends!`;
 
   const button = counting
     ? `starting in ${seconds}...`
@@ -76,7 +76,8 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
         />
       }
     >
-      <PartyWelcome hue="party invite" layout="lobby">
+      {/* The invite wave: inviting friends (the link above the crew) is the lobby's main job. */}
+      <PartyWelcome hue="party invite" layout="lobby" animated>
         {speech}
       </PartyWelcome>
 
@@ -89,8 +90,8 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
           // The arrow means "the party moves forward"; not while waiting on someone else.
           arrow={counting || isPicker}
           fullWidth
+          // Disabled, and looking it, once the countdown starts: the party starts on its own (Jenny, 2026-12-21).
           isDisabled={counting || !canStart}
-          statusLook={counting}
           onPress={() => void connection.send({ type: 'startRound' })}
           data-testid="lobby-start"
         >

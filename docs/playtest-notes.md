@@ -18,6 +18,28 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Confetti on "join the party"** (asked 2026-12-21). Hue throws his confetti when you press "join the party",
+  not when you type a name or pick a color, and you go on to the party once it has cleared (about 4 seconds; the
+  screen waits for his state machine to leave the confetti state, with a 6-second backstop). Meanwhile the button
+  reads "joining the party...", faded and disabled. With reduced motion or the still Hue there's no confetti, so you
+  go straight in.
+
+- **Countdown button looks disabled** (asked 2026-12-21). In the lobby, "starting in 9..." is faded as well as
+  unpressable: the party starts on its own.
+
+- **White outline on identity text** (asked 2026-12-21). Labels on identity-color buttons and the initials in the
+  avatar chips have a thin white outline around the black letters.
+
+- **Hue introduces himself on invites; his lines are capitalized** (asked 2026-12-21). Opening an invite link, Hue's
+  speech stays empty until he's waved, then says "Hi! I'm Hue, your coloring party host!", "You've been invited to
+  join <name>'s coloring party!", and "Enter your name and choose a color to join the party.", 3 seconds each (the last
+  stays; `INTRO_LINE_MS` in `src/components/PartyWelcome.tsx`). His lines on setup and in the lobby are now in
+  sentence case.
+
+- **Lobby fits at 660px, with the waving Hue** (asked 2026-12-21). On short screens the lobby's four splotches sit
+  closer together (the crew area goes from 305 to 270px; they keep their size), so it fits 660px without scrolling.
+  The lobby's Hue is now the animated invite wave, as on the join screen, since inviting friends is its main job.
+
 - **"No problem!" tip can be closed** (asked 2026-12-21). The tip after turning down or skipping the tour now has
   Themis's × at its top right (level with the title) and closes on a tap outside, as well as after 6 seconds.
 
@@ -34,7 +56,7 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
   browser's bars showing), setup tightens: the medium name splotch, 16px gaps instead of 24 in the card, under the top
   bar, between the swatch rows and at the bottom, and 16px card padding. Setup now fits a 660px-tall screen (about
   what mobile Chrome leaves on an iPhone) without scrolling; Figma's spacing stays on taller screens. The lobby
-  shares the card and tightens too, but still scrolls by about 26px at 660.
+  shares the card and tightens too (it now fits as well; see above).
 - **Picker banner counts down** (asked 2026-12-21). The nudge's seconds follow the timer ("10 seconds left, or let
   Hue choose for you." at 0:10); screen readers hear it once, when it starts.
 

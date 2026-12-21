@@ -31,10 +31,12 @@ interface HueAnimationProps {
   /** Size and place the canvas. The still Hue isn't styled by this. */
   xstyle?: stylex.StyleXStyles;
   /**
-   * Called once, when Hue shows up: as the animation starts, or right away when the still Hue is shown instead
-   * (reduced motion, or the animation couldn't load). For things timed to follow him in.
+   * Called once, when Hue shows up: as the animation starts (`playing` true), or right away when the still Hue is
+   * shown instead (`playing` false: reduced motion, or the animation couldn't load). For things timed to follow him in.
    */
-  onAppear?: () => void;
+  onAppear?: (playing: boolean) => void;
+  /** Called with the names of the states the state machine enters, while it's playing. */
+  onStateChange?: (states: string[]) => void;
 }
 
 /** Hue animated with Rive, falling back to a still Hue. Decorative. */
@@ -46,6 +48,7 @@ export function HueAnimation({
   triggers,
   xstyle,
   onAppear,
+  onStateChange,
 }: HueAnimationProps) {
   const [reduceMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
@@ -60,8 +63,8 @@ export function HueAnimation({
   useEffect(() => {
     if (!shown || appeared.current) return;
     appeared.current = true;
-    latestOnAppear.current?.();
-  }, [shown]);
+    latestOnAppear.current?.(started && !reduceMotion && !failed);
+  }, [shown, started, reduceMotion, failed]);
 
   if (reduceMotion || failed) return <>{still}</>;
   return (
@@ -74,6 +77,7 @@ export function HueAnimation({
           onStart={() => setStarted(true)}
           onLoadError={() => setFailed(true)}
           triggers={triggers}
+          onStateChange={onStateChange}
           xstyle={xstyle}
         />
       </Suspense>

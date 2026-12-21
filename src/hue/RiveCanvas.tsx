@@ -34,6 +34,8 @@ interface RiveCanvasProps {
   onLoadError: () => void;
   /** See `HueAnimation`. */
   triggers?: Record<string, number>;
+  /** Called with the names of the states the state machine enters (for example `["confetti"]`, then `["exit"]`). */
+  onStateChange?: (states: string[]) => void;
   xstyle?: stylex.StyleXStyles;
 }
 
@@ -41,8 +43,10 @@ interface RiveCanvasProps {
  * The Rive runtime and a canvas playing one of Hue's state machines. Loaded lazily by `HueAnimation` (the runtime is
  * large); use that instead. Hidden until it starts.
  */
-export default function RiveCanvas({ animation, startAt, onStart, onLoadError, triggers, xstyle }: RiveCanvasProps) {
+export default function RiveCanvas({ animation, startAt, onStart, onLoadError, triggers, onStateChange, xstyle }: RiveCanvasProps) {
   const { src, artboard, stateMachine, alignment } = ANIMATIONS[animation];
+  const latestOnStateChange = useRef(onStateChange);
+  latestOnStateChange.current = onStateChange;
   const { rive, RiveComponent } = useRive({
     src,
     artboard,
@@ -50,6 +54,9 @@ export default function RiveCanvas({ animation, startAt, onStart, onLoadError, t
     autoplay: false,
     layout: new Layout({ fit: Fit.Contain, alignment }),
     onLoadError,
+    onStateChange: (event) => {
+      if (Array.isArray(event.data)) latestOnStateChange.current?.(event.data.map(String));
+    },
   });
   const [started, setStarted] = useState(false);
 
