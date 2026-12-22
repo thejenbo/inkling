@@ -8,9 +8,13 @@
  *
  *   node scripts/import-page.mjs src/assets/pages/barnyard_angels.svg barnyard-angels
  *
- * The export's white shapes are the areas to fill and its black shapes are the line art drawn over them. Anything
- * else (the "Seam Fills" outline, which only hides hairline gaps between white shapes) is left out: the app closes
- * those gaps itself. Areas are numbered in drawing order (r1, r2, ...), so a re-export that changes the order changes
+ * The export's white shapes are the areas to fill and its black shapes are the line art. Anything else (the "Seam
+ * Fills" outline, which only hides hairline gaps between white shapes) is left out: the app closes those gaps itself.
+ *
+ * Two kinds of export work. In a cut-out export (Jenny's tracing until 2026-12-21), the white shapes sit side by side
+ * and the line art goes over them. In a stacked export (from 2026-12-22), each object is a black silhouette with its
+ * white areas on top, so black and white shapes take turns; the page then keeps the export's drawing order (`order`).
+ * Areas are numbered in drawing order (r1, r2, ...), so a re-export that changes the order changes
  * which number is which; fills saved with the old numbers would land on other areas.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -41,6 +45,7 @@ const round = (d) => d.replace(/-?\d*\.\d+/g, (n) => String(Math.round(Number(n)
 const body = svg.slice(svg.indexOf('</defs>') + 1);
 const regions = [];
 const lines = [];
+let order = ''; // 'r' or 'l' per shape, in the export's order
 let skipped = 0;
 // Illustrator writes most shapes as paths, but a straight-sided one as a polygon and a round one as a circle.
 const num = (tag, name) => Number(tag.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1] ?? 0);
@@ -70,22 +75,33 @@ for (const [tag] of body.matchAll(/<(?:path|polygon|polyline|circle|ellipse|rect
   const d = pathData(tag);
   const fill = fills.get(tag.match(/\bclass="([^"]+)"/)?.[1]) ?? tag.match(/\bfill="([^"]+)"/)?.[1]?.toLowerCase();
   if (!d) continue;
-  if (WHITE.has(fill)) regions.push({ id: `r${regions.length + 1}`, d: round(d) });
-  else if (BLACK.has(fill)) lines.push(round(d));
-  else skipped++;
+  if (WHITE.has(fill)) {
+    regions.push({ id: `r${regions.length + 1}`, d: round(d) });
+    order += 'r';
+  } else if (BLACK.has(fill)) {
+    lines.push(round(d));
+    order += 'l';
+  } else skipped++;
 }
 
 const dir = resolve('src/pages/art');
 mkdirSync(dir, { recursive: true });
 const out = resolve(dir, `${pageId}.json`);
-writeFileSync(out, JSON.stringify({ viewBox, regions, lines }));
+// Stacked if a white shape comes after a black one; otherwise all the line art goes over all the regions anyway.
+const stacked = /l.*r/.test(order);
+writeFileSync(out, JSON.stringify({ viewBox, regions, lines, ...(stacked && { order }) }));
 
 // The card is about 150px wide: whole numbers are plenty, and keep the file small.
 const whole = (d) => d.replace(/-?\d*\.\d+/g, (n) => String(Math.round(Number(n))));
-writeFileSync(
-  resolve(dir, `${pageId}.thumb.svg`),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${lines.map(whole).join(' ')}"/></svg>\n`,
-);
+// Stacked, the white shapes are part of the picture (they carve the silhouettes into lines), so they're drawn too.
+let region = 0;
+let line = 0;
+const picture = stacked
+  ? Array.from(order, (kind) =>
+      kind === 'r' ? `<path fill="#fff" d="${whole(regions[region++].d)}"/>` : `<path d="${whole(lines[line++])}"/>`,
+    ).join('')
+  : `<path d="${lines.map(whole).join(' ')}"/>`;
+writeFileSync(resolve(dir, `${pageId}.thumb.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${picture}</svg>\n`);
 
 const manifestFile = resolve(dir, 'manifest.json');
 const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
@@ -93,4 +109,6 @@ manifest[pageId] = { regions: regions.length };
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(manifestFile, `${JSON.stringify(sorted, null, 2)}\n`);
 
-console.log(`${out}: ${regions.length} areas to fill, ${lines.length} line art shapes, ${skipped} left out`);
+console.log(
+  `${out}: ${stacked ? 'stacked, ' : ''}${regions.length} areas to fill, ${lines.length} line art shapes, ${skipped} left out`,
+);
