@@ -42,8 +42,32 @@ const body = svg.slice(svg.indexOf('</defs>') + 1);
 const regions = [];
 const lines = [];
 let skipped = 0;
-for (const [tag] of body.matchAll(/<path\b[^>]*>/g)) {
-  const d = tag.match(/\bd="([^"]+)"/)?.[1];
+// Illustrator writes most shapes as paths, but a straight-sided one as a polygon and a round one as a circle.
+const num = (tag, name) => Number(tag.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1] ?? 0);
+function pathData(tag) {
+  const kind = tag.match(/^<(\w+)/)[1];
+  if (kind === 'path') return tag.match(/\bd="([^"]+)"/)?.[1];
+  if (kind === 'polygon' || kind === 'polyline') {
+    const points = tag.match(/\bpoints="([^"]+)"/)?.[1].trim().split(/[\s,]+/);
+    if (!points) return undefined;
+    const pairs = [];
+    for (let i = 0; i + 1 < points.length; i += 2) pairs.push(`${points[i]} ${points[i + 1]}`);
+    return `M${pairs.join(' L')}${kind === 'polygon' ? ' Z' : ''}`;
+  }
+  if (kind === 'circle' || kind === 'ellipse') {
+    const [cx, cy] = [num(tag, 'cx'), num(tag, 'cy')];
+    const [rx, ry] = kind === 'circle' ? [num(tag, 'r'), num(tag, 'r')] : [num(tag, 'rx'), num(tag, 'ry')];
+    return `M${cx - rx} ${cy} A${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
+  }
+  if (kind === 'rect') {
+    const [x, y, w, h] = [num(tag, 'x'), num(tag, 'y'), num(tag, 'width'), num(tag, 'height')];
+    return `M${x} ${y} H${x + w} V${y + h} H${x} Z`;
+  }
+  return undefined;
+}
+
+for (const [tag] of body.matchAll(/<(?:path|polygon|polyline|circle|ellipse|rect)\b[^>]*>/g)) {
+  const d = pathData(tag);
   const fill = fills.get(tag.match(/\bclass="([^"]+)"/)?.[1]) ?? tag.match(/\bfill="([^"]+)"/)?.[1]?.toLowerCase();
   if (!d) continue;
   if (WHITE.has(fill)) regions.push({ id: `r${regions.length + 1}`, d: round(d) });

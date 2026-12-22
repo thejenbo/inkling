@@ -19,6 +19,11 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Some shapes wouldn't fill** (asked 2026-12-22). The 2026-12-21 exports write some areas as polygons and circles,
+  which the import script skipped, so they couldn't be filled: 5 on Barnyard Angels, 2 on Butterfly Encounter, 12 on
+  Carnival Chaos and 5 on Berries, Cherries ’n Blossoms. `scripts/import-page.mjs` now reads them, and the pages are
+  re-imported.
+
 - **Your splotch stays yours** (asked 2026-12-22). The splotch on the join screen used to change as others joined
   (it went by the next free place). Now the party holds a shape for you as soon as you open the invite, people joining
   at the same time get their own, and you keep it in the lobby and the reveal. Two more shapes are coming from Jenny.
