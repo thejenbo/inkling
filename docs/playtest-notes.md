@@ -14,7 +14,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
   `SLOTS` in `src/components/RecentColors.tsx`; the strip stays 192px wide and scrolls).
 - **Jittery linework when zoomed far in** (2026-12-18). The line art's edges wobble at high zoom (now up to 10×). It
   comes from the tracing, so the fix is in the art: find a Vectorcraft tracing setting that smooths edges without
-  losing much detail, then re-export and re-run `scripts/import-page.mjs`.
+  losing much detail, then re-export and re-run `scripts/import-page.mjs`. Barnyard Angels, Butterfly Encounter and
+  Carnival Chaos were re-exported and re-imported on 2026-12-21: check whether the wobble is gone.
 
 ## Done
 
