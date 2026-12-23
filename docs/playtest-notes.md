@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Gallery button says what it does** (asked 2026-12-23). "continue the party in 9s..." felt off, as if it would
+  continue on its own. Now it's "continue the party", then "join the next round" while the next round's countdown
+  runs (the toast shows the time), then "continue" once that round has started without you.
+
 - **Illustrations in "how does this work?"** (asked 2026-12-22). The modal's four steps now have Jenny's drawings
   beside them (flowers, clock, framed picture, cards), as in Figma.
 
