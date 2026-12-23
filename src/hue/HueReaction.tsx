@@ -14,14 +14,14 @@ import sunglassesEyes from '../assets/hue/reactions/sunglasses-eyes.svg';
 import sunglasses from '../assets/hue/reactions/sunglasses.svg';
 import wowEyes from '../assets/hue/reactions/wow-eyes.svg';
 
-/** The four Figma poses, in the order the reveal frames show them. */
+/** The four reactions (Figma's poses, and the Rive file's machines). */
 export const HUE_REACTIONS = ['sunglasses', 'stars', 'hearts', 'wow'] as const;
 export type HueReactionPose = (typeof HUE_REACTIONS)[number];
 
 /**
  * Figma "Hue Reaction Animation Placeholder": Hue peeking up from the bottom of a reveal slide, reacting to the page
- * (cool shades, star eyes, heart eyes or wide eyes). A still stand-in for the Rive animation to come, assembled from
- * the Figma layers at their exact positions. Decorative.
+ * (cool shades, star eyes, heart eyes or wide eyes), still. Assembled from the Figma layers at their exact positions.
+ * `HueRevealReaction` animates him and shows this with reduced motion on, or if the animation can't load. Decorative.
  */
 export function HueReaction({ pose }: { pose: HueReactionPose }) {
   return (
