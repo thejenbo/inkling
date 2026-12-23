@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Gallery button says what it does** (asked 2026-12-23). "continue the party in 9s..." felt off, as if it would
+  continue on its own. Now it's "continue the party", then "join the next round" while the next round's countdown
+  runs (the toast shows the time), then "continue" once that round has started without you.
+
 - **Hue reacts to each page** (asked 2026-12-23). On the reveal, Hue pops up in the corner with a random reaction
   (sunglasses, star eyes, heart eyes or wow eyes, none repeated in a reveal), loops it, and pops down when you swipe
   to the next page. Jenny wants to see how the pause after he pops down feels on screen before trimming it.

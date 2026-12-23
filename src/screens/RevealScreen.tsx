@@ -12,7 +12,6 @@ import type { StickerSender } from '../components/StickerStack';
 import { seatedPlayers } from '../crew';
 import { HueRevealReaction } from '../hue/HueRevealReaction';
 import { revealReactions } from '../hue/revealReactions';
-import { secondsLeft, useCountdown } from '../hooks/useCountdown';
 import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
 import { fitGallery } from '../galleryLayout';
@@ -136,9 +135,12 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // Watchers are already in the lobby as far as the party knows; they only leave the reveal on this phone.
   const continueParty = () => (onWatchDone ? onWatchDone() : void connection.send({ type: 'playAgain' }));
 
-  // The next round's countdown, if one is running: the button counts it down, and a toast offers to join.
-  const countdownEndsAt = state.phase.kind === 'lobby' ? state.phase.countdownEndsAt : null;
-  const msLeft = useCountdown(connection, countdownEndsAt);
+  // The button says what it does now (Jenny, 2026-12-23): join the next round while its 10-second countdown runs (the
+  // toast shows the time left), or just "continue" once that round has started without you (you'll wait for the one
+  // after it).
+  const countingDown = state.phase.kind === 'lobby' && state.phase.countdownEndsAt !== null;
+  const missedRound = state.phase.kind !== 'lobby';
+  const buttonLabel = countingDown ? 'join the next round' : missedRound ? 'continue' : 'continue the party';
   usePartyEvents(connection, (e) => {
     if (e.type === 'lobbyCountdownStarted') {
       line.push('next-round', 'button', {
@@ -239,7 +241,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
                 onPress={continueParty}
                 data-testid="continue"
               >
-                {msLeft === null ? 'continue the party' : `continue the party in ${secondsLeft(msLeft)}s...`}
+                {buttonLabel}
               </PartyButton>
             </div>
           </section>
