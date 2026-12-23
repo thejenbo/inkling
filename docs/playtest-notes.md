@@ -20,6 +20,15 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Illustrations in "how does this work?"** (asked 2026-12-22). The modal's four steps now have Jenny's drawings
+  beside them (flowers, clock, framed picture, cards), as in Figma.
+
+- **White flash before Hue colors** (asked 2026-12-22). On the waiting screen, Hue's still image (which has a white
+  background) no longer shows while the animation loads; Hue fades in instead.
+
+- **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
+  the gallery can grow to the full width on wide phones (and grows on short screens too).
+
 - **White flash before Hue colors** (asked 2026-12-22). On the waiting screen, Hue's still image (which has a white
   background) no longer shows while the animation loads; Hue fades in instead.
 
