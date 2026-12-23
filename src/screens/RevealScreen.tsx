@@ -15,7 +15,7 @@ import { secondsLeft, useCountdown } from '../hooks/useCountdown';
 import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
 import { fitGallery } from '../galleryLayout';
-import { revealDotsTop, revealGalleryRoom, revealScale } from '../revealLayout';
+import { REVEAL, revealDotsTop, revealGalleryDotsTop, revealGalleryRoom, revealScale } from '../revealLayout';
 import { type PageArt, usePageArt } from '../pages';
 import { ToastLine } from '../toastLine';
 import { inkling } from '../tokens/inkling.stylex';
@@ -54,16 +54,22 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [stageWidth, setStageWidth] = useState(393);
+  // Where the gallery's "continue the party" button starts, which bounds how tall the gallery can grow.
+  const bottom = useRef<HTMLDivElement>(null);
+  const [buttonTop, setButtonTop] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
     const measure = () => {
       setScale(revealScale({ width: el.clientWidth, height: el.clientHeight }));
       setStageWidth(el.clientWidth);
+      if (bottom.current) setButtonTop(bottom.current.offsetTop);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    // The button grows if its countdown text wraps.
+    if (bottom.current) observer.observe(bottom.current);
     return () => observer.disconnect();
   }, []);
 
@@ -94,9 +100,20 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollTo({ left: index * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   };
+  // The dots move down to their gallery spot as the gallery slides in, following the swipe.
+  const dots = useRef<HTMLDivElement>(null);
+  const dotsTops = useRef({ reveal: 0, gallery: 0 });
+  const placeDots = () => {
+    const el = scroller.current;
+    if (!el || !dots.current || el.clientWidth === 0) return;
+    const { reveal, gallery } = dotsTops.current;
+    const toGallery = Math.min(1, Math.max(0, el.scrollLeft / el.clientWidth - (pageCount - 1)));
+    dots.current.style.top = `${reveal + (gallery - reveal) * toGallery}px`;
+  };
   const onScroll = () => {
     const el = scroller.current;
     if (el && el.clientWidth > 0) setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+    placeDots();
   };
 
   // Watchers are already in the lobby as far as the party knows; they only leave the reveal on this phone.
@@ -121,7 +138,16 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // The page's drawing loads if it isn't already (it is when you colored it); frames show empty until then.
   const art = usePageArt(last?.pageId);
   const pages = useMemo(() => (last ? revealPages(state, me, openedAt, art) : []), [state, last, me, openedAt, art]);
-  const galleryLayout = fitGallery(pages.length, stageWidth, revealGalleryRoom(scale), galleryTileHeight(pages));
+  const galleryLayout = fitGallery(
+    pages.length,
+    stageWidth,
+    // Until the button is measured (before the first paint), the room above the reveal slides' dots.
+    buttonTop === null ? revealDotsTop(scale) - REVEAL.galleryGap - REVEAL.galleryTop : revealGalleryRoom(buttonTop),
+    galleryTileHeight(pages),
+  );
+  dotsTops.current = { reveal: revealDotsTop(scale), gallery: revealGalleryDotsTop(scale, galleryLayout.height) };
+  // The dots' top is set by placeDots, not React, so a re-render doesn't put them back mid-swipe.
+  useLayoutEffect(placeDots);
   if (!last || !myPlayer) return null;
 
   const canReact = last.players.includes(me) && myPlayer.location === 'reveal';
@@ -190,7 +216,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
             <div {...stylex.props(styles.galleryBody)}>
               <Gallery pages={pages} layout={galleryLayout} onOpen={goTo} />
             </div>
-            <div {...stylex.props(styles.bottom)}>
+            <div ref={bottom} {...stylex.props(styles.bottom)}>
               <PartyButton
                 voice="user"
                 identityColor={myPlayer.color}
@@ -205,7 +231,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
           </section>
         </div>
 
-        <div {...stylex.props(styles.indicators)} style={{ top: revealDotsTop(scale) }}>
+        <div ref={dots} {...stylex.props(styles.indicators)}>
           <div {...stylex.props(styles.indicatorsInner)}>
             <SlideIndicators
               slides={slides}

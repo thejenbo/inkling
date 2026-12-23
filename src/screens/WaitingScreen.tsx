@@ -55,7 +55,7 @@ export function WaitingScreen({ connection, onExit }: WaitingScreenProps) {
           <HueAnimation
             animation="coloring"
             still={<img src={hueColoring} alt="" width={329} height={268} {...stylex.props(styles.hue)} />}
-            stillWhileLoading
+            fadeIn
             xstyle={styles.hueRive}
           />
         </div>
