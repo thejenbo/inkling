@@ -86,7 +86,8 @@ const TIPS: readonly Tip[] = [
     target: 'help',
     placement: 'top',
     radius: radius.radiusMd,
-    pad: 8,
+    // Figma: a 60px window around the 40px button.
+    pad: 10,
     text: 'Tap ? anytime to see these tips again.',
   },
 ];

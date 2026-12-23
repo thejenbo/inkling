@@ -14,8 +14,8 @@ interface HelpButtonProps {
 }
 
 /**
- * The "?" above undo and redo, labeled "help" and the same 40px size as them (the spec's version; Figma has a
- * smaller unlabeled one): a Themis outline icon button that starts the tour again.
+ * Figma "IconButton Mutation" (help): the "?" above undo and redo, labeled "help" and the same 40px size as them, 16px
+ * above them: a Themis outline icon button that starts the tour again.
  */
 export function HelpButton({ ref, onPress, pulse = false }: HelpButtonProps) {
   return (
@@ -27,7 +27,7 @@ export function HelpButton({ ref, onPress, pulse = false }: HelpButtonProps) {
       data-testid="help"
       xstyle={pulse && styles.pulse}
     >
-      <DoodleLabel src={helpDoodle} width={9} height={18} label="help" />
+      <DoodleLabel src={helpDoodle} width={9} height={14} label="help" />
     </IconButton>
   );
 }
