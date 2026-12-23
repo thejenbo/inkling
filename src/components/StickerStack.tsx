@@ -1,8 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
+import { useLayoutEffect, useRef } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
+import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
@@ -41,15 +43,35 @@ export interface StackSpot {
 /**
  * Figma "Sticker Reactions": everyone's copy of one sticker on a page, piled up with a count, in the senders' colors.
  * Tapping the pile lays it out flat with a name under each sticker ("you" for your own), and tapping again piles it
- * back up. Stickers that land while the page is showing pop in (not with reduced motion).
+ * back up, each sticker gliding between its two places (not with reduced motion). Stickers that land while the page is
+ * showing pop in (also not with reduced motion).
  */
 export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: StickerStackProps) {
   const step = PLACED[sticker].width - OVERLAP[sticker];
   const names = senders.map((s) => s.name);
   const label = `${senders.length} ${STICKER_NAMES[sticker]} ${senders.length === 1 ? 'sticker' : 'stickers'}, from ${listOf(names)}`;
 
+  // Opening or closing swaps the pile for the row, so each sticker jumps; glide it from where it was instead ("FLIP":
+  // measure before and after, then animate the difference away). Positions are kept relative to the slide, so they
+  // still hold after a swipe.
+  const root = useRef<HTMLButtonElement>(null);
+  const last = useRef<{ isOpen: boolean; places: Map<string, Point> } | null>(null);
+  // A sticker pops in once, as it lands; closing rebuilds the pile, which shouldn't pop it again.
+  const popped = useRef(new Set<string>());
+  useLayoutEffect(() => {
+    for (const s of senders) popped.current.add(s.id);
+    const el = root.current;
+    if (!el) return;
+    const places = stickerPlaces(el);
+    const before = last.current;
+    last.current = { isOpen, places };
+    if (!before || before.isOpen === isOpen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    glide(el, before.places, places, isOpen ? spot.deg : -spot.deg, isOpen);
+  });
+
   return (
     <AriaButton
+      ref={root}
       aria-label={label}
       aria-expanded={isOpen}
       onPress={onToggle}
@@ -67,9 +89,13 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
         <span {...stylex.props(styles.row)}>
           {senders.map((s) => (
             <span key={s.id} {...stylex.props(styles.named)}>
-              <PlacedSticker sticker={sticker} color={s.color} />
+              <span data-sender={s.id} {...stylex.props(styles.slot)}>
+                <PlacedSticker sticker={sticker} color={s.color} />
+              </span>
               <IdentityScope color={s.color}>
-                <span {...stylex.props(styles.name)}>{s.name}</span>
+                <span data-name-tag {...stylex.props(styles.name)}>
+                  {s.name}
+                </span>
               </IdentityScope>
             </span>
           ))}
@@ -80,14 +106,15 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
             {senders.map((s, i) => (
               <span
                 key={s.id}
-                {...stylex.props(styles.slot, s.fresh && styles.pop)}
+                data-sender={s.id}
+                {...stylex.props(styles.slot, s.fresh && !popped.current.has(s.id) && styles.pop)}
                 style={{ marginRight: i === senders.length - 1 ? 0 : -(PLACED[sticker].width - step) }}
               >
                 <PlacedSticker sticker={sticker} color={s.color} />
               </span>
             ))}
           </span>
-          <span {...stylex.props(styles.count)} aria-hidden="true">
+          <span data-count {...stylex.props(styles.count)} aria-hidden="true">
             {senders.length}
           </span>
         </span>
@@ -100,6 +127,61 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
 const OVERLAP: Record<Sticker, number> = { heart: 35, party: 33, star: 33, skull: 25 };
 /** An open row lines up with the slide's edge, 24px in, so it never runs off the screen. */
 const OPEN_INSET = 24;
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Each sticker's center, by sender, relative to the slide the stack sits on. */
+function stickerPlaces(el: HTMLElement): Map<string, Point> {
+  const origin = (el.offsetParent ?? document.body).getBoundingClientRect();
+  const places = new Map<string, Point>();
+  for (const node of el.querySelectorAll<HTMLElement>('[data-sender]')) {
+    const r = node.getBoundingClientRect();
+    places.set(node.dataset.sender!, { x: r.left + r.width / 2 - origin.left, y: r.top + r.height / 2 - origin.top });
+  }
+  return places;
+}
+
+/** A Themis motion token's value, read from the page (the tokens are CSS variables). */
+function token(variable: string, fallback: string): string {
+  const name = variable.match(/var\((--[^),]+)/)?.[1];
+  return (name && getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback;
+}
+
+/**
+ * Moves each sticker from where it was to where it is now. `tilt` is how far it was turned from its new angle: the
+ * pile's tilt when opening (the row is upright), and the opposite when closing (inside the turned pile, an upright
+ * sticker is turned back by the pile's tilt). When closing, the stickers sit inside the turned pile, so the distance
+ * is turned back the same way.
+ */
+function glide(el: HTMLElement, from: Map<string, Point>, to: Map<string, Point>, tilt: number, opening: boolean) {
+  // The page may give it back in seconds ("0.2s") or milliseconds.
+  const slow = token(duration.slow, '200ms');
+  const ms = parseFloat(slow) * (/\d\s*s$/.test(slow) ? 1000 : 1);
+  const curve = token(easing.standard, 'ease-out');
+  const turn = (-tilt * Math.PI) / 180;
+  let i = 0;
+  for (const node of el.querySelectorAll<HTMLElement>('[data-sender]')) {
+    const a = from.get(node.dataset.sender!);
+    const b = to.get(node.dataset.sender!);
+    if (!a || !b) continue;
+    let dx = a.x - b.x;
+    let dy = a.y - b.y;
+    if (!opening) [dx, dy] = [dx * Math.cos(turn) - dy * Math.sin(turn), dx * Math.sin(turn) + dy * Math.cos(turn)];
+    node.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg)` }, { transform: 'none' }], {
+      duration: ms * 1.5,
+      delay: i++ * 30,
+      easing: curve,
+      fill: 'backwards',
+    });
+  }
+  // The names (opening) or the count (closing) fade in once the stickers are nearly there.
+  for (const node of el.querySelectorAll<HTMLElement>(opening ? '[data-name-tag]' : '[data-count]')) {
+    node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, delay: ms, easing: curve, fill: 'backwards' });
+  }
+}
 
 function listOf(names: readonly string[]): string {
   if (names.length <= 1) return names.join('');
