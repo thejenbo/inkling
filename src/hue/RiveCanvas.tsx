@@ -22,8 +22,13 @@ const ANIMATIONS: Record<HueAnimationName, { src: string; artboard: string; stat
     stateMachine: 'Party Hue Invite Wave',
     alignment: Alignment.BottomCenter,
   },
-  // 1481 × 1225: Hue lying on his tummy, coloring, on a loop.
-  coloring: { src: hueLoader, artboard: 'iPhone 16 Pro Max - 1', stateMachine: 'Coloring', alignment: Alignment.Center },
+  // 1481 × 1225: Hue lying on his tummy, coloring, on a loop. The file's "Coloring" is the same without the party hat.
+  coloring: {
+    src: hueLoader,
+    artboard: 'iPhone 16 Pro Max - 1',
+    stateMachine: 'Party Coloring',
+    alignment: Alignment.Center,
+  },
 };
 
 interface RiveCanvasProps {
