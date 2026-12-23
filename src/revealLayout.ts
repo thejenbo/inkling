@@ -16,8 +16,6 @@ export const REVEAL = {
   hueHeight: 157,
   /** The gallery (the last slide) starts this far under the top bar. */
   galleryTop: 32,
-  /** The gallery's two rows of frames. */
-  galleryHeight: 455,
   /** From the gallery's bottom to the dots. */
   galleryGap: 53,
 } as const;
@@ -44,10 +42,9 @@ export function revealDotsTop(scale: number): number {
 }
 
 /**
- * How much to shrink the gallery so it ends above the dots, which stay put across all the slides (they're shared),
- * so they sit wherever the reveal slides' `scale` put them.
+ * How tall the gallery can be and still end above the dots, which stay put across all the slides (they're shared), so
+ * they sit wherever the reveal slides' `scale` put them.
  */
-export function revealGalleryScale(scale: number): number {
-  const room = revealDotsTop(scale) - REVEAL.galleryGap - REVEAL.galleryTop;
-  return Math.min(1, room / REVEAL.galleryHeight);
+export function revealGalleryRoom(scale: number): number {
+  return revealDotsTop(scale) - REVEAL.galleryGap - REVEAL.galleryTop;
 }

@@ -28,21 +28,36 @@ const FRAMES: Record<FrameShape, FrameArt> = {
   d: readFrame(frameD),
 };
 
+/** How wide a frame's opening is, against its export's full width. */
+const opening = (shape: FrameShape) => FRAMES[shape].pageBox.width / FRAMES[shape].canvasWidth;
+
+/**
+ * Each drawing's size in its slot. Frame b's opening runs about 4% wider than the rest (it read as much bigger in the
+ * gallery), so it's drawn smaller, to the others' average.
+ */
+const SIZE: Record<FrameShape, number> = {
+  a: 1,
+  b: (opening('a') + opening('c') + opening('d')) / 3 / opening('b'),
+  c: 1,
+  d: 1,
+};
+
 /** How tall a frame is drawn in a slot `width` wide. */
 export function frameHeight(shape: FrameShape, width: number): number {
   const art = FRAMES[shape];
-  return art.viewBox.height * (width / art.canvasWidth);
+  return art.viewBox.height * (width / art.canvasWidth) * SIZE[shape];
 }
 
 /**
  * Figma "Result Frame": a hand-drawn picture frame with a finished page in it. The page lies under the frame, running
  * a little beneath it, and a white fill over the frame (all but its opening) keeps the page from showing anywhere
- * else. The drawing keeps its size relative to its export, centered across the slot.
+ * else. The drawing keeps its size relative to its export (frame b a little smaller: SIZE), centered across the
+ * slot.
  */
 export function ResultFrame({ shape, width, children }: ResultFrameProps) {
   const art = FRAMES[shape];
   const { viewBox: v, pageBox: p } = art;
-  const drawnWidth = v.width * (width / art.canvasWidth);
+  const drawnWidth = v.width * (width / art.canvasWidth) * SIZE[shape];
   return (
     <div {...stylex.props(styles.root)} style={{ width, height: frameHeight(shape, width) }}>
       <div {...stylex.props(styles.drawing)} style={{ width: drawnWidth, left: (width - drawnWidth) / 2 }}>

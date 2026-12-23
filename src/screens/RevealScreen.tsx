@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 
-import { Gallery, type GalleryPage } from '../components/Gallery';
+import { Gallery, type GalleryPage, galleryTileHeight } from '../components/Gallery';
 import { PagePicture } from '../components/PagePicture';
 import { PartyButton } from '../components/PartyButton';
 import { PartyToolbar } from '../components/PartyToolbar';
@@ -14,7 +14,8 @@ import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
 import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
-import { revealDotsTop, revealGalleryScale, revealScale } from '../revealLayout';
+import { fitGallery } from '../galleryLayout';
+import { revealDotsTop, revealGalleryRoom, revealScale } from '../revealLayout';
 import { type PageArt, usePageArt } from '../pages';
 import { ToastLine } from '../toastLine';
 import { inkling } from '../tokens/inkling.stylex';
@@ -52,10 +53,14 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // Shrink the slides and Hue to fit the space under the top bar (a phone browser's bars take some of it).
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [stageWidth, setStageWidth] = useState(393);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const measure = () => setScale(revealScale({ width: el.clientWidth, height: el.clientHeight }));
+    const measure = () => {
+      setScale(revealScale({ width: el.clientWidth, height: el.clientHeight }));
+      setStageWidth(el.clientWidth);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -116,6 +121,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // The page's drawing loads if it isn't already (it is when you colored it); frames show empty until then.
   const art = usePageArt(last?.pageId);
   const pages = useMemo(() => (last ? revealPages(state, me, openedAt, art) : []), [state, last, me, openedAt, art]);
+  const galleryLayout = fitGallery(pages.length, stageWidth, revealGalleryRoom(scale), galleryTileHeight(pages));
   if (!last || !myPlayer) return null;
 
   const canReact = last.players.includes(me) && myPlayer.location === 'reveal';
@@ -182,9 +188,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
             data-testid="reveal-slide-gallery"
           >
             <div {...stylex.props(styles.galleryBody)}>
-              <div {...stylex.props(styles.galleryScale)} style={scale === 1 ? undefined : { transform: `scale(${revealGalleryScale(scale)})` }}>
-                <Gallery pages={pages} onOpen={goTo} />
-              </div>
+              <Gallery pages={pages} layout={galleryLayout} onOpen={goTo} />
             </div>
             <div {...stylex.props(styles.bottom)}>
               <PartyButton
@@ -321,8 +325,6 @@ const styles = stylex.create({
     // Figma: the gallery starts 32px under the top bar (REVEAL.galleryTop).
     paddingTop: '32px',
   },
-  // Shrinks with the slides, from its top middle, to stay above the dots.
-  galleryScale: { transformOrigin: '50% 0' },
   bottom: {
     position: 'absolute',
     left: spacing.md,
