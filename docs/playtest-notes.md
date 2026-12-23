@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Frame b too big; gallery as masonry** (asked 2026-12-22). Frame b's opening ran about 11% wider than frame a's in
+  the gallery, so it's drawn a little smaller everywhere and the four pages now show at nearly the same size. The
+  gallery is a staggered two-column masonry, 24px in from each side, growing with the screen up to a wide phone.
+
 - **Some shapes wouldn't fill** (asked 2026-12-22). The 2026-12-21 exports write some areas as polygons and circles,
   which the import script skipped, so they couldn't be filled: 5 on Barnyard Angels, 2 on Butterfly Encounter, 12 on
   Carnival Chaos and 5 on Berries, Cherries ’n Blossoms. `scripts/import-page.mjs` now reads them, and the pages are
