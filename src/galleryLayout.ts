@@ -2,8 +2,8 @@
 export const GALLERY = {
   /** Clear of the screen's edges on each side. */
   sidePadding: 24,
-  /** It grows with the screen up to a wide phone's (440 less the padding), then stops. */
-  maxWidth: 392,
+  /** It grows with the screen up to a wide phone's: the app's 430px column, less the padding. */
+  maxWidth: 382,
   /** Between the two columns. */
   columnGap: 16,
   /** Between two frames in a column. */

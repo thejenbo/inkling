@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MIN_REVEAL_SCALE, REVEAL, revealDotsTop, revealGalleryRoom, revealScale } from './revealLayout';
+import { MIN_REVEAL_SCALE, REVEAL, revealDotsTop, revealGalleryDotsTop, revealGalleryRoom, revealScale } from './revealLayout';
 
 /** Where Hue's top lands on a stage this tall, at this scale. */
 const hueTop = (height: number, scale: number) => height - REVEAL.hueHeight * scale;
@@ -29,13 +29,20 @@ describe('revealScale', () => {
 });
 
 describe('revealGalleryRoom', () => {
-  it("leaves Figma's 455px with full-size slides", () => {
-    expect(revealGalleryRoom(1)).toBe(455);
+  it('leaves room for the dots between the gallery and the button', () => {
+    const buttonTop = 700;
+    const room = revealGalleryRoom(buttonTop);
+    const captionBottom = REVEAL.galleryTop + room + REVEAL.galleryGap + REVEAL.dotsHeight;
+    expect(captionBottom + REVEAL.galleryButtonGap).toBe(buttonTop);
+  });
+});
+
+describe('revealGalleryDotsTop', () => {
+  it('keeps the reveal slides\' spot under a gallery that fits above it', () => {
+    expect(revealGalleryDotsTop(1, 400)).toBe(revealDotsTop(1));
   });
 
-  it('ends the gallery above the dots on shrunk slides', () => {
-    const scale = 0.8;
-    expect(REVEAL.galleryTop + revealGalleryRoom(scale) + REVEAL.galleryGap).toBeCloseTo(revealDotsTop(scale));
-    expect(revealGalleryRoom(scale)).toBeLessThan(455);
+  it('moves down under a taller gallery', () => {
+    expect(revealGalleryDotsTop(1, 520)).toBe(REVEAL.galleryTop + 520 + REVEAL.galleryGap);
   });
 });

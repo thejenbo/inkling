@@ -18,6 +18,8 @@ export const REVEAL = {
   galleryTop: 32,
   /** From the gallery's bottom to the dots. */
   galleryGap: 53,
+  /** From the gallery's dot caption to the "continue the party" button, at least. */
+  galleryButtonGap: 24,
 } as const;
 
 /** Never shrink past this, however short the screen: below it the page is too small to enjoy. */
@@ -42,9 +44,18 @@ export function revealDotsTop(scale: number): number {
 }
 
 /**
- * How tall the gallery can be and still end above the dots, which stay put across all the slides (they're shared), so
- * they sit wherever the reveal slides' `scale` put them.
+ * How tall the gallery can be, on a stage whose "continue the party" button starts `buttonTop` down: room for the
+ * dots and their caption under it, clear of the button.
  */
-export function revealGalleryRoom(scale: number): number {
-  return revealDotsTop(scale) - REVEAL.galleryGap - REVEAL.galleryTop;
+export function revealGalleryRoom(buttonTop: number): number {
+  const r = REVEAL;
+  return buttonTop - r.galleryButtonGap - r.dotsHeight - r.galleryGap - r.galleryTop;
+}
+
+/**
+ * Where the dots go on the gallery: under a gallery this tall, but never above where the reveal slides (shrunk by
+ * `scale`) put them, so on most phones they only move when the gallery has grown.
+ */
+export function revealGalleryDotsTop(scale: number, galleryHeight: number): number {
+  return Math.max(revealDotsTop(scale), REVEAL.galleryTop + galleryHeight + REVEAL.galleryGap);
 }
