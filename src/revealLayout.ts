@@ -12,8 +12,11 @@ export const REVEAL = {
   dotsHeight: 40,
   /** Between the caption and the top of Hue, at least. */
   hueGap: 8,
-  /** Hue peeking up from the bottom edge. */
-  hueHeight: 157,
+  /**
+   * Hue peeking up from the bottom edge: Figma's 157, plus the 9px his head rises when a reaction lifts it (the Rive
+   * file's tallest pose, 319 of its 874-tall artboard, drawn at 0.518).
+   */
+  hueHeight: 166,
   /** The gallery (the last slide) starts this far under the top bar. */
   galleryTop: 32,
   /** From the gallery's bottom to the dots. */

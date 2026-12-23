@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue reacts to each page** (asked 2026-12-23). On the reveal, Hue pops up in the corner with a random reaction
+  (sunglasses, star eyes, heart eyes or wow eyes, none repeated in a reveal), loops it, and pops down when you swipe
+  to the next page. Jenny wants to see how the pause after he pops down feels on screen before trimming it.
+
 - **Illustrations in "how does this work?"** (asked 2026-12-22). The modal's four steps now have Jenny's drawings
   beside them (flowers, clock, framed picture, cards), as in Figma.
 
