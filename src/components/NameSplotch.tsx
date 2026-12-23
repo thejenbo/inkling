@@ -15,13 +15,21 @@ import mediumArtCEmpty from '../assets/splotches/medium-c-empty.svg?raw';
 import mediumArtC from '../assets/splotches/medium-c.svg?raw';
 import mediumArtDEmpty from '../assets/splotches/medium-d-empty.svg?raw';
 import mediumArtD from '../assets/splotches/medium-d.svg?raw';
+import { SPLOTCHES, type Splotch } from '../party';
 import { IdentityScope } from './IdentityScope';
 
-export type SplotchShape = 'a' | 'b' | 'c' | 'd';
+/** Each player's own shape (the party gives it out: see `SPLOTCHES` in src/party/rules.ts). */
+export type SplotchShape = Splotch;
 
-/** Each seat has its own splotch shape, as in the lobby frame: the creator's is `a`, then `b`, `c`, `d`. */
-export function splotchForSeat(seat: number): SplotchShape {
-  return (['a', 'b', 'c', 'd'] as const)[seat % 4]!;
+/**
+ * Shapes for the lobby's open places, drawn as "?" outlines: ones with an outline drawing that no seated player has,
+ * so no shape shows twice. If there aren't enough, the rest repeat.
+ */
+export function openSplotches(taken: readonly SplotchShape[], count: number): SplotchShape[] {
+  const outlined = SPLOTCHES.filter((x) => MEDIUM_EMPTY[x] !== null);
+  const free = outlined.filter((x) => !taken.includes(x));
+  const pool = free.length > 0 ? free : outlined;
+  return Array.from({ length: count }, (_, i) => pool[i % pool.length]!);
 }
 
 interface NameSplotchProps {
@@ -52,7 +60,7 @@ export function NameSplotch({ shape, size = 'large', label, identityColor }: Nam
   const art = size === 'large' ? LARGE[shape] : empty ? MEDIUM_EMPTY[shape] : MEDIUM[shape];
   const geometry = size === 'large' ? largeStyles[shape] : empty ? mediumEmptyStyles[shape] : mediumStyles[shape];
   const splotch = (
-    <div {...stylex.props(styles.root, geometry.root)} aria-hidden="true">
+    <div {...stylex.props(styles.root, geometry.root)} aria-hidden="true" data-splotch={shape}>
       <div
         {...stylex.props(styles.art, geometry.art)}
         // Local, static SVG files from the Figma export, inlined so the fill can follow the identity color.

@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 
 import { Gallery, type GalleryPage } from '../components/Gallery';
-import { splotchForSeat } from '../components/NameSplotch';
 import { PagePicture } from '../components/PagePicture';
 import { PartyButton } from '../components/PartyButton';
 import { PartyToolbar } from '../components/PartyToolbar';
@@ -13,7 +12,7 @@ import type { StickerSender } from '../components/StickerStack';
 import { seatedPlayers } from '../crew';
 import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
-import { PAGES, type PartyConnection, type PartyState, RULES, type Sticker, STICKERS } from '../party';
+import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
 import { revealDotsTop, revealGalleryScale, revealScale } from '../revealLayout';
 import { type PageArt, usePageArt } from '../pages';
@@ -234,8 +233,7 @@ function revealPages(state: PartyState, me: string, openedAt: number, art: PageA
     const owner = state.players[playerId];
     const ownerName = owner?.name ?? 'a friend';
     const label = playerId === me ? 'your page' : `${ownerName}’s page`;
-    const seat = state.seats.findIndex((s) => s?.playerId === playerId);
-    const shape = splotchForSeat(seat === -1 ? (owner?.joinOrder ?? 0) : seat);
+    const shape = owner?.splotch ?? SPLOTCHES[0];
 
     const stickers = Object.fromEntries(STICKERS.map((s) => [s, [] as StickerSender[]])) as Record<Sticker, StickerSender[]>;
     const sentByMe = new Set<Sticker>();

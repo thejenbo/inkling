@@ -5,20 +5,24 @@ import { TextInput } from 'themis-ds';
 import { ColorPicker } from '../components/ColorPicker';
 import { HowItWorks } from '../components/HowItWorks';
 import { ScenarioMenu } from '../components/ScenarioMenu';
-import { NameSplotch, splotchForSeat } from '../components/NameSplotch';
+import { NameSplotch, type SplotchShape } from '../components/NameSplotch';
 import { PartyButton } from '../components/PartyButton';
 import { PartyCard } from '../components/PartyCard';
 import { PartyToolbar } from '../components/PartyToolbar';
 import { PartyWelcome } from '../components/PartyWelcome';
 import { SHORT_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 import { defaultColorForSeat, identityColor, type IdentityColorId } from '../identity';
+import { SPLOTCHES } from '../party';
 import { PartyScreen } from './PartyScreen';
 
 export type SetupMode =
   /** Starting a new party. */
   | { kind: 'create' }
-  /** Opening a friend's party link. `players` are already seated, in seat order. */
-  | { kind: 'join'; hostName: string; players: readonly { id: string; name: string; color: string }[] };
+  /**
+   * Opening a friend's party link. `players` are already seated, in seat order. `splotch` is the shape the party is
+   * holding for you, which stays yours however many others join meanwhile.
+   */
+  | { kind: 'join'; hostName: string; players: readonly { id: string; name: string; color: string }[]; splotch: SplotchShape };
 
 interface PartySetupScreenProps {
   mode: SetupMode;
@@ -86,7 +90,8 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
 
       <PartyCard onSubmit={submit} data-testid="party-setup-card">
         <NameSplotch
-          shape={splotchForSeat(seat)}
+          // The creator's is the first shape; a joiner's is the one the party holds for them.
+          shape={mode.kind === 'join' ? mode.splotch : SPLOTCHES[0]}
           size={shortScreen ? 'medium' : 'large'}
           label={trimmed || 'your name'}
           identityColor={myColor}

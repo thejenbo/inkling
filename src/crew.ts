@@ -1,9 +1,11 @@
-import type { PartyState } from './party';
+import type { PartyState, Splotch } from './party';
 
 export interface CrewMember {
   id: string;
   name: string;
   color: string;
+  /** Their own splotch shape. */
+  splotch: Splotch;
 }
 
 /**
@@ -13,6 +15,6 @@ export interface CrewMember {
 export function seatedPlayers(state: PartyState): CrewMember[] {
   return state.seats.flatMap((seat) => {
     const p = seat && seat.releasedAt === null ? state.players[seat.playerId] : undefined;
-    return p ? [{ id: p.id, name: p.name, color: p.color }] : [];
+    return p ? [{ id: p.id, name: p.name, color: p.color, splotch: p.splotch }] : [];
   });
 }

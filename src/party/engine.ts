@@ -9,7 +9,7 @@
  *
  * Time and randomness come in through the context, never from globals, which keeps every rule testable.
  */
-import { RULES, STICKERS } from './rules';
+import { RULES, type Splotch, SPLOTCHES, STICKERS } from './rules';
 import type {
   CategoryTab,
   Command,
@@ -62,6 +62,7 @@ export function createParty(args: { id: string; creator: Guest; now: number }): 
       [creator.id]: {
         ...creator,
         joinOrder: 0,
+        splotch: SPLOTCHES[0],
         status: 'present',
         location: 'lobby',
         galleryAt: null,
@@ -70,6 +71,7 @@ export function createParty(args: { id: string; creator: Guest; now: number }): 
     },
     seats: [{ playerId: creator.id, releasedAt: null }, ...Array<null>(RULES.maxPlayers - 1).fill(null)],
     line: [],
+    splotchHolds: [],
     nextJoinOrder: 1,
     lastPickerOrder: -1,
     playedPages: {},
@@ -108,6 +110,7 @@ export function applyCommand(
 export function nextDeadline(s: PartyState): number | null {
   if (s.status === 'ended') return null;
   const times: number[] = [s.lastRealActivityAt + RULES.abandonedMs];
+  for (const h of s.splotchHolds) if (h.until !== null) times.push(h.until);
 
   for (const p of Object.values(s.players)) {
     if (canGoIdleOutsideRound(s, p)) times.push(p.lastInteractionAt + RULES.outsideRoundIdleMs);
@@ -212,6 +215,7 @@ function catchUp(d: Draft) {
 
 function fire(d: Draft) {
   const { s, now } = d;
+  s.splotchHolds = s.splotchHolds.filter((h) => h.until === null || h.until > now);
   if (now >= s.lastRealActivityAt + RULES.abandonedMs) {
     endParty(d, 'abandoned');
     return;
@@ -287,8 +291,17 @@ function handle(d: Draft, from: PlayerId, c: Command): CommandResult {
   if (s.status === 'ended') return reject('party-ended');
 
   if (c.type === 'join') return join(d, { id: from, name: c.name, color: c.color });
+  if (c.type === 'holdSplotch') {
+    holdSplotch(d, from);
+    return ok;
+  }
+  if (c.type === 'releaseSplotch') {
+    if (!s.line.some((g) => g.id === from)) s.splotchHolds = s.splotchHolds.filter((h) => h.guestId !== from);
+    return ok;
+  }
   if (c.type === 'leaveLine') {
     s.line = s.line.filter((g) => g.id !== from);
+    s.splotchHolds = s.splotchHolds.filter((h) => h.guestId !== from);
     return ok;
   }
 
@@ -345,10 +358,47 @@ function join(d: Draft, guest: Guest): CommandResult {
   const seat = ownSeat >= 0 ? ownSeat : s.line.length === 0 ? findAvailableSeat(s) : -1;
   if (seat < 0) {
     s.line.push(guest);
+    // Their splotch stays theirs while they wait.
+    holdSplotch(d, guest.id);
     return { ok: true, outcome: 'in-line', position: s.line.length };
   }
   seatPlayer(d, guest, seat);
   return { ok: true, outcome: 'seated' };
+}
+
+/** Hold a splotch for someone who hasn't joined yet, or keep holding theirs. Seated players already have one. */
+function holdSplotch(d: Draft, guestId: PlayerId) {
+  const { s, now } = d;
+  if (s.seats.some((seat) => seat?.playerId === guestId && seat.releasedAt === null)) return;
+  const until = s.line.some((g) => g.id === guestId) ? null : now + RULES.splotchHoldMs;
+  const hold = s.splotchHolds.find((h) => h.guestId === guestId);
+  if (!hold) s.splotchHolds.push({ guestId, splotch: freeSplotch(s, guestId), until });
+  else if (hold.until !== null) hold.until = until === null ? null : Math.max(hold.until, until);
+}
+
+/**
+ * Splotches someone else has: players with a seat (in the party, or held for them to come back to) and holds for
+ * people about to join.
+ */
+function splotchesInUse(s: PartyState, except: PlayerId): Set<Splotch> {
+  const used = new Set<Splotch>();
+  for (const seat of s.seats) {
+    if (seat && seat.playerId !== except) used.add(s.players[seat.playerId]!.splotch);
+  }
+  for (const h of s.splotchHolds) if (h.guestId !== except) used.add(h.splotch);
+  return used;
+}
+
+/**
+ * The first splotch nobody else has. If every shape is taken (more people joining at once than there are shapes),
+ * one that no seated player has, so nobody shares a shape in the lobby; failing that, the first.
+ */
+function freeSplotch(s: PartyState, forId: PlayerId): Splotch {
+  const used = splotchesInUse(s, forId);
+  const free = SPLOTCHES.find((x) => !used.has(x));
+  if (free) return free;
+  const seated = new Set(s.seats.flatMap((seat) => (seat && seat.playerId !== forId ? [s.players[seat.playerId]!.splotch] : [])));
+  return SPLOTCHES.find((x) => !seated.has(x)) ?? SPLOTCHES[0];
 }
 
 /**
@@ -382,15 +432,25 @@ function seatPlayer(d: Draft, guest: Guest, seatIndex: number) {
 
   const existing = s.players[guest.id];
   const returning = existing !== undefined;
+  // Their splotch: the one held for them, else their own from before, as long as nobody else has it now; otherwise a
+  // free one. (A hold can be a shared shape, given out while every shape was taken: it's swapped here if it still is.)
+  const held = s.splotchHolds.find((h) => h.guestId === guest.id)?.splotch;
+  s.splotchHolds = s.splotchHolds.filter((h) => h.guestId !== guest.id);
+  const inUse = splotchesInUse(s, guest.id);
+  const own = [held, existing?.splotch].find((x) => x !== undefined && !inUse.has(x));
+  const splotch = own ?? freeSplotch(s, guest.id);
+
   // Returning players keep their place in the picking order and their color.
   const player: Player = existing ?? {
     ...guest,
     joinOrder: s.nextJoinOrder++,
+    splotch,
     status: 'present',
     location: 'lobby',
     galleryAt: null,
     lastInteractionAt: now,
   };
+  player.splotch = splotch;
   player.status = 'present';
   player.lastInteractionAt = now;
   player.location = 'lobby';

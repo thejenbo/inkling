@@ -1,5 +1,5 @@
 export * from './types';
-export { RULES, STICKERS, type Sticker } from './rules';
+export { RULES, SPLOTCHES, type Splotch, STICKERS, type Sticker } from './rules';
 export { activeParticipants, currentPicker, galleryGateOpensAt, isMinuteOffered, lobbyPlayers } from './engine';
 export { isForPlayer, type PartyConnection } from './connection';
 export { PAGES } from './pages';

@@ -19,6 +19,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Your splotch stays yours** (asked 2026-12-22). The splotch on the join screen used to change as others joined
+  (it went by the next free place). Now the party holds a shape for you as soon as you open the invite, people joining
+  at the same time get their own, and you keep it in the lobby and the reveal. Two more shapes are coming from Jenny.
+
 - **Confetti on "join the party"** (asked 2026-12-21). Hue throws his confetti when you press "join the party",
   not when you type a name or pick a color, and you go on to the party once it has cleared (about 4 seconds; the
   screen waits for his state machine to leave the confetti state, with a 6-second backstop). Meanwhile the button
