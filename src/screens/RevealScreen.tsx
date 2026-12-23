@@ -10,7 +10,8 @@ import { RevealSlide } from '../components/RevealSlide';
 import { type Slide, SlideIndicators } from '../components/SlideIndicators';
 import type { StickerSender } from '../components/StickerStack';
 import { seatedPlayers } from '../crew';
-import { HUE_REACTIONS, HueReaction } from '../hue/HueReaction';
+import { HueRevealReaction } from '../hue/HueRevealReaction';
+import { revealReactions } from '../hue/revealReactions';
 import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
 import { fitGallery } from '../galleryLayout';
@@ -85,6 +86,18 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
     setCurrent(pageCount);
   }, [pageCount]);
 
+  // The slide you've landed on, or null mid-swipe. Hue reacts to a page only once you've landed on it, and pops down as
+  // soon as you start swiping away.
+  const [settled, setSettled] = useState<number | null>(() => (startOnGallery.current ? pageCount : 0));
+  // A random reaction for each page, none repeated, new each reveal.
+  const reactions = useMemo(
+    () => revealReactions(pageCount),
+    // A new order for each round's reveal (and if the page count changes), not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [last?.number, pageCount],
+  );
+  const huePose = settled !== null && settled < pageCount ? (reactions[settled] ?? null) : null;
+
   // Reaching the gallery is the one step the party hears about: it starts your 30 s of protected gallery time.
   const toldGallery = useRef(false);
   useEffect(() => {
@@ -111,7 +124,11 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   };
   const onScroll = () => {
     const el = scroller.current;
-    if (el && el.clientWidth > 0) setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+    if (el && el.clientWidth > 0) {
+      const at = el.scrollLeft / el.clientWidth;
+      setCurrent(Math.round(at));
+      setSettled(Math.abs(at - Math.round(at)) < 0.01 ? Math.round(at) : null);
+    }
     placeDots();
   };
 
@@ -202,9 +219,6 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
                   }
                 />
               </div>
-              <div {...stylex.props(styles.hue)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
-                <HueReaction pose={HUE_REACTIONS[i % HUE_REACTIONS.length]!} />
-              </div>
             </section>
           ))}
 
@@ -231,6 +245,11 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
               </PartyButton>
             </div>
           </section>
+        </div>
+
+        {/* One Hue for all the pages, staying in the corner while they slide under him. */}
+        <div {...stylex.props(styles.hue)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
+          <HueRevealReaction pose={huePose} />
         </div>
 
         <div ref={dots} {...stylex.props(styles.indicators)}>
@@ -342,6 +361,7 @@ const styles = stylex.create({
   // Figma: Hue peeks up from the bottom edge, 24px in from the right. Shrinks with the slide, staying in that corner.
   hue: {
     position: 'absolute',
+    pointerEvents: 'none',
     right: spacing.md,
     bottom: 0,
     lineHeight: 0,
