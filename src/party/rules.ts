@@ -29,9 +29,20 @@ export const RULES = {
   outsideRoundIdleMs: 10 * 60_000,
   abandonedMs: 60 * 60_000,
 
+  // How long a splotch stays held for someone on the setup screen; their phone refreshes the hold while it's open.
+  splotchHoldMs: 10 * 60_000,
+
   // Client-side only: "I'm done" stays on the phone this long before it's sent (spec: "I'm done").
   doneGraceMs: 10_000,
 } as const;
+
+/**
+ * The splotch shapes. Each player has their own, kept from the setup screen through the lobby to the reveal, and
+ * nobody else in the party has it while they do (Jenny, 2026-12-22). More shapes than seats, so people joining at
+ * the same time as others still get one of their own.
+ */
+export const SPLOTCHES = ['a', 'b', 'c', 'd'] as const;
+export type Splotch = (typeof SPLOTCHES)[number];
 
 /** Figma "Reaction Stickers", in the reaction menu's order. Each player can send each one once per page. */
 export const STICKERS = ['heart', 'party', 'star', 'skull'] as const;

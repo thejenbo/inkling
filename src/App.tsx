@@ -3,7 +3,7 @@ import { ToastRegion } from 'themis-ds';
 
 import { seatedPlayers } from './crew';
 import { identityColor, type IdentityColorId } from './identity';
-import { createSimulatedParty, type SimulatedParty } from './party';
+import { createSimulatedParty, RULES, type SimulatedParty, SPLOTCHES } from './party';
 import { usePartyEvents, usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
 import { findScenario, startScenario } from './scenarios';
@@ -121,19 +121,39 @@ function SetupWithParty(props: {
   return <JoinSetup party={party} profile={profile} onSubmit={onSubmit} onExit={onExit} />;
 }
 
-/** The joiner's setup screen follows the live party: the legend fills in as other pretend players arrive. */
+/**
+ * The joiner's setup screen follows the live party: the legend fills in as other pretend players arrive. The party
+ * holds a splotch for this joiner while the screen is open, so the shape they see stays theirs however many others
+ * join meanwhile; leaving without joining lets it go.
+ */
 function JoinSetup(props: {
   party: SimulatedParty;
   profile: Profile;
   onSubmit: (details: { name: string; color: IdentityColorId }) => void;
   onExit: () => void;
 }) {
-  const state = usePartyState(props.party.connection);
+  const connection = props.party.connection;
+  const state = usePartyState(connection);
+  useEffect(() => {
+    void connection.send({ type: 'holdSplotch' });
+    // Refresh the hold well before it lapses, for as long as the screen is open.
+    const id = setInterval(() => void connection.send({ type: 'holdSplotch' }), RULES.splotchHoldMs / 2);
+    return () => {
+      clearInterval(id);
+      // Ignored once joined (or waiting in line): the splotch is theirs by then.
+      void connection.send({ type: 'releaseSplotch' });
+    };
+  }, [connection]);
   const mode = useMemo<SetupMode>(() => {
     const seated = seatedPlayers(state);
     const host = Object.values(state.players).find((p) => p.joinOrder === 0);
-    return { kind: 'join', hostName: host?.name ?? 'a friend', players: seated };
-  }, [state]);
+    // Until the hold arrives, the first shape nobody seated has.
+    const splotch =
+      state.splotchHolds.find((h) => h.guestId === connection.me)?.splotch ??
+      SPLOTCHES.find((x) => !seated.some((p) => p.splotch === x)) ??
+      SPLOTCHES[0];
+    return { kind: 'join', hostName: host?.name ?? 'a friend', players: seated, splotch };
+  }, [state, connection.me]);
   return <PartySetupScreen mode={mode} savedName={props.profile.name} savedColor={props.profile.color} onSubmit={props.onSubmit} onExit={props.onExit} />;
 }
 

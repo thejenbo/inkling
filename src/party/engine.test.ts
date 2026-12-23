@@ -480,3 +480,73 @@ describe('party end', () => {
     expect(h.state.endedReason).toBe('everyone-gone');
   });
 });
+
+describe('splotches', () => {
+  const splotchOf = (h: ReturnType<typeof party>, id: string) => h.state.players[id]!.splotch;
+  const heldFor = (h: ReturnType<typeof party>, id: string) => h.state.splotchHolds.find((x) => x.guestId === id)?.splotch;
+
+  it('gives the creator the first shape and each joiner their own', () => {
+    const h = party(['a', 'b', 'c']);
+    expect([splotchOf(h, 'a'), splotchOf(h, 'b'), splotchOf(h, 'c')]).toEqual(['a', 'b', 'c']);
+  });
+
+  it('holds a joiner’s shape while they’re on the setup screen, so others joining meanwhile get their own', () => {
+    const h = party(['a']);
+    h.send('x', { type: 'holdSplotch' });
+    expect(heldFor(h, 'x')).toBe('b');
+    h.send('y', { type: 'join', name: 'Y', color: 'blue' });
+    expect(splotchOf(h, 'y')).toBe('c');
+    h.send('x', { type: 'join', name: 'X', color: 'green' });
+    expect(splotchOf(h, 'x')).toBe('b');
+    expect(h.state.splotchHolds).toEqual([]);
+  });
+
+  it('gives people on the setup screen at the same time different shapes', () => {
+    const h = party(['a']);
+    h.send('x', { type: 'holdSplotch' });
+    h.send('y', { type: 'holdSplotch' });
+    expect([heldFor(h, 'x'), heldFor(h, 'y')]).toEqual(['b', 'c']);
+  });
+
+  it('lets a hold go when they leave the setup screen, or when their phone stops refreshing it', () => {
+    const h = party(['a']);
+    h.send('x', { type: 'holdSplotch' });
+    h.send('x', { type: 'releaseSplotch' });
+    expect(heldFor(h, 'x')).toBeUndefined();
+
+    // The creator keeps tapping meanwhile, so they don't go idle and end the party.
+    const wait = (ms: number) => {
+      for (let left = ms; left > 0; left -= MIN) {
+        h.wait(Math.min(MIN, left));
+        h.send('a', { type: 'seeGallery' });
+      }
+    };
+    h.send('y', { type: 'holdSplotch' });
+    wait(RULES.splotchHoldMs - MIN);
+    h.send('y', { type: 'holdSplotch' });
+    wait(RULES.splotchHoldMs - MIN);
+    expect(heldFor(h, 'y')).toBe('b');
+    wait(MIN);
+    expect(heldFor(h, 'y')).toBeUndefined();
+  });
+
+  it('swaps a shared shape, given out while every shape was taken, for a free one once they get a seat', () => {
+    const h = party(['a', 'b', 'c', 'd']);
+    h.send('x', { type: 'join', name: 'X', color: 'green' });
+    expect(h.state.line.map((g) => g.id)).toEqual(['x']);
+    expect(heldFor(h, 'x')).toBe('a');
+    // In the lobby, C leaving opens their seat to X straight away.
+    h.send('c', { type: 'leave' });
+    expect(h.state.line).toEqual([]);
+    expect(splotchOf(h, 'x')).toBe('c');
+  });
+
+  it('keeps a player’s shape for them while their seat is held, and gives it back when they return', () => {
+    const h = party(['a', 'b', 'c']);
+    h.send('b', { type: 'leave' });
+    h.send('x', { type: 'join', name: 'X', color: 'green' });
+    expect(splotchOf(h, 'x')).toBe('d');
+    h.send('b', { type: 'join', name: 'B', color: 'blue' });
+    expect(splotchOf(h, 'b')).toBe('b');
+  });
+});

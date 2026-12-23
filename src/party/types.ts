@@ -1,3 +1,5 @@
+import type { Splotch } from './rules';
+
 export type PlayerId = string;
 export type PageId = string;
 export type RegionId = string;
@@ -26,6 +28,8 @@ export interface Guest {
 export interface Player extends Guest {
   /** Seniority for the picking order. Kept on rejoin. */
   joinOrder: number;
+  /** Their own splotch shape: held for them from the setup screen on, and kept on rejoin while nobody else has it. */
+  splotch: Splotch;
   /** `idle` here is the between-rounds kind (10:00). Idle inside a round is tracked on the participant. */
   status: 'present' | 'left' | 'idle';
   /**
@@ -37,6 +41,17 @@ export interface Player extends Guest {
   /** When they last reached the gallery; null while they still have a reveal to finish. */
   galleryAt: number | null;
   lastInteractionAt: number;
+}
+
+/**
+ * A splotch held for someone who's opened the invite but hasn't joined yet (on the setup screen, or waiting in line),
+ * so the shape they're shown stays theirs while others join.
+ */
+export interface SplotchHold {
+  guestId: PlayerId;
+  splotch: Splotch;
+  /** When it lapses if their phone stops refreshing it; null (never) while they're waiting in line. */
+  until: number | null;
 }
 
 /** `releasedAt` is null while the holder is in the party; otherwise the seat is held for them. */
@@ -121,6 +136,8 @@ export interface PartyState {
   seats: (Seat | null)[];
   /** People waiting for a seat in a full party, first come first served. */
   line: Guest[];
+  /** Splotches held for people who haven't joined yet. */
+  splotchHolds: SplotchHold[];
   nextJoinOrder: number;
   /** Join order of the last picker; the next picker is the next most senior player in the lobby. */
   lastPickerOrder: number;
@@ -133,6 +150,10 @@ export interface PartyState {
 
 export type Command =
   | { type: 'join'; name: string; color: string }
+  /** From the setup screen, before joining: hold a splotch for me (or keep holding mine). */
+  | { type: 'holdSplotch' }
+  /** Leaving the setup screen without joining. */
+  | { type: 'releaseSplotch' }
   | { type: 'leave' }
   | { type: 'leaveLine' }
   | { type: 'startRound' }

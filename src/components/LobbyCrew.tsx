@@ -2,13 +2,18 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { CrewMember } from '../crew';
 import { RULES } from '../party';
-import { NameSplotch, splotchForSeat } from './NameSplotch';
+import { NameSplotch, openSplotches } from './NameSplotch';
 
 /**
  * The lobby's four splotches (Figma "Party Card - Lobby"): one per place, scattered as in Figma, each player's name
- * on their color, and a "?" outline for each open place. Decorative: the top bar's legend already names the crew.
+ * on their color in their own splotch shape, and a "?" outline for each open place. Decorative: the top bar's legend already names the crew.
  */
 export function LobbyCrew({ players }: { players: readonly CrewMember[] }) {
+  // Each player shows their own splotch; open places take shapes nobody here has.
+  const open = openSplotches(
+    players.map((p) => p.splotch),
+    RULES.maxPlayers - players.length,
+  );
   return (
     <div {...stylex.props(styles.area)} aria-hidden="true" data-testid="lobby-crew">
       {Array.from({ length: RULES.maxPlayers }, (_, place) => {
@@ -17,7 +22,7 @@ export function LobbyCrew({ players }: { players: readonly CrewMember[] }) {
           <div key={player?.id ?? `open-${place}`} {...stylex.props(styles.place, places[place], !player && openPlaces[place])}>
             <NameSplotch
               size="medium"
-              shape={splotchForSeat(place)}
+              shape={player ? player.splotch : open[place - players.length]!}
               label={player ? player.name : null}
               identityColor={player?.color}
             />
