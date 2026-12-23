@@ -296,7 +296,8 @@ const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-end',
-    gap: spacing.xs,
+    // Figma: 16px between help and undo and redo.
+    gap: spacing.sm,
   },
   pageTarget: {
     position: 'absolute',
