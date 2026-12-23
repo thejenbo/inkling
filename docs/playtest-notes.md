@@ -15,9 +15,15 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 - **Jittery linework when zoomed far in** (2026-12-18). The line art's edges wobble at high zoom (now up to 10×). It
   comes from the tracing, so the fix is in the art: find a Vectorcraft tracing setting that smooths edges without
   losing much detail, then re-export and re-run `scripts/import-page.mjs`. Barnyard Angels, Butterfly Encounter and
-  Carnival Chaos were re-exported and re-imported on 2026-12-21: check whether the wobble is gone.
+  Carnival Chaos were re-exported and re-imported on 2026-12-21: check whether the wobble is gone. Berries, Cherries
+  ’n Blossoms is the first stacked export (2026-12-22), with much smoother lines; the app now takes stacked exports.
 
 ## Done
+
+- **Some shapes wouldn't fill** (asked 2026-12-22). The 2026-12-21 exports write some areas as polygons and circles,
+  which the import script skipped, so they couldn't be filled: 5 on Barnyard Angels, 2 on Butterfly Encounter, 12 on
+  Carnival Chaos and 5 on Berries, Cherries ’n Blossoms. `scripts/import-page.mjs` now reads them, and the pages are
+  re-imported.
 
 - **Your splotch stays yours** (asked 2026-12-22). The splotch on the join screen used to change as others joined
   (it went by the next free place). Now the party holds a shape for you as soon as you open the invite, people joining
