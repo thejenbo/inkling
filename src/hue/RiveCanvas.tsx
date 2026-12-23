@@ -3,6 +3,7 @@ import { Alignment, Fit, Layout, RuntimeLoader, useRive } from '@rive-app/react-
 // @rive-app/react-canvas, which depends on @rive-app/canvas.)
 import riveWasm from '@rive-app/canvas/rive.wasm?url';
 import * as stylex from '@stylexjs/stylex';
+import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { useEffect, useRef, useState } from 'react';
 
 import hueLoader from '../assets/animations/hue_loader.riv?url';
@@ -36,6 +37,8 @@ interface RiveCanvasProps {
   triggers?: Record<string, number>;
   /** Called with the names of the states the state machine enters (for example `["confetti"]`, then `["exit"]`). */
   onStateChange?: (states: string[]) => void;
+  /** See `HueAnimation`. */
+  fadeIn?: boolean;
   xstyle?: stylex.StyleXStyles;
 }
 
@@ -43,7 +46,7 @@ interface RiveCanvasProps {
  * The Rive runtime and a canvas playing one of Hue's state machines. Loaded lazily by `HueAnimation` (the runtime is
  * large); use that instead. Hidden until it starts.
  */
-export default function RiveCanvas({ animation, startAt, onStart, onLoadError, triggers, onStateChange, xstyle }: RiveCanvasProps) {
+export default function RiveCanvas({ animation, startAt, onStart, onLoadError, triggers, onStateChange, fadeIn, xstyle }: RiveCanvasProps) {
   const { src, artboard, stateMachine, alignment } = ANIMATIONS[animation];
   const latestOnStateChange = useRef(onStateChange);
   latestOnStateChange.current = onStateChange;
@@ -91,7 +94,7 @@ export default function RiveCanvas({ animation, startAt, onStart, onLoadError, t
 
   return (
     <RiveComponent
-      {...stylex.props(styles.canvas, xstyle, !started && styles.waiting)}
+      {...stylex.props(styles.canvas, fadeIn && styles.fade, xstyle, !started && (fadeIn ? styles.faded : styles.waiting))}
       aria-hidden="true"
       data-testid="hue-rive"
       data-started={started || undefined}
@@ -103,4 +106,10 @@ const styles = stylex.create({
   canvas: { pointerEvents: 'none' },
   // Before it starts, the canvas could show a pose from mid-animation.
   waiting: { visibility: 'hidden' },
+  fade: {
+    transitionProperty: 'opacity',
+    transitionDuration: duration.slow,
+    transitionTimingFunction: easing.standard,
+  },
+  faded: { opacity: 0 },
 });

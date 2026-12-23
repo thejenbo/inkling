@@ -18,6 +18,11 @@ interface HueAnimationProps {
    */
   stillWhileLoading?: boolean;
   /**
+   * Fade the animation in as it starts, for one that begins mid-pose (like a loop) rather than from nothing.
+   * @default false
+   */
+  fadeIn?: boolean;
+  /**
    * How long after the screen appears to start, in ms (or once the file has loaded, if that's later).
    * @default 0
    */
@@ -44,6 +49,7 @@ export function HueAnimation({
   animation,
   still,
   stillWhileLoading = false,
+  fadeIn = false,
   delayMs = 0,
   triggers,
   xstyle,
@@ -78,6 +84,7 @@ export function HueAnimation({
           onLoadError={() => setFailed(true)}
           triggers={triggers}
           onStateChange={onStateChange}
+          fadeIn={fadeIn}
           xstyle={xstyle}
         />
       </Suspense>

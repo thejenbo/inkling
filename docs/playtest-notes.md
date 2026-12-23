@@ -20,6 +20,12 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **White flash before Hue colors** (asked 2026-12-22). On the waiting screen, Hue's still image (which has a white
+  background) no longer shows while the animation loads; Hue fades in instead.
+
+- **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
+  the gallery can grow to the full width on wide phones (and grows on short screens too).
+
 - **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
   the gallery can grow to the full width on wide phones (and grows on short screens too).
 
