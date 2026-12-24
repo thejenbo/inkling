@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Avatars in pick order** (asked 2026-12-23). The avatars go in the order players pick pages, starting with whoever
+  picks next, so the next picker sees they're up from the reveal on (they used to go by seat, which drifts when
+  someone leaves and a new player takes the seat).
+
 - **Gallery button says what it does** (asked 2026-12-23). "continue the party in 9s..." felt off, as if it would
   continue on its own. Now it's "continue the party", then "join the next round" while the next round's countdown
   runs (the toast shows the time), then "continue" once that round has started without you.
