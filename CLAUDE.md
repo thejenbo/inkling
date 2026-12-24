@@ -8,3 +8,6 @@
   or fonts.
 - `vite.config.ts` dedupes React and React Aria: the linked Themis has its own node_modules.
 - Before finishing a change, run `npm run build` (typecheck + build).
+- Every push to `main` publishes the prototype to GitHub Pages (https://thejenbo.github.io/inkling/) via
+  `.github/workflows/pages.yml`. It builds against Themis's `main` on GitHub, so a Themis change Inkling relies on
+  must be merged there before the Inkling change, or the published build breaks.
