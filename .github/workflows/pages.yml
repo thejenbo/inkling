@@ -1,0 +1,54 @@
+# Publishes the prototype to GitHub Pages (https://thejenbo.github.io/inkling/) on every push to main, or by hand
+# from the Actions tab ("Run workflow").
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push waits for the one in progress instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Inkling links Themis from ../themis-ds, so check both out side by side, as on Jenny's laptop.
+      - uses: actions/checkout@v4
+        with:
+          path: inkling
+      - uses: actions/checkout@v4
+        with:
+          repository: thejenbo/themis-ds
+          path: themis-ds
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: inkling/.nvmrc
+      - name: Build Themis
+        working-directory: themis-ds
+        run: npm ci && npm run build
+      - name: Build Inkling
+        working-directory: inkling
+        # Pages serves the site under /inkling/.
+        run: npm ci && npm run build -- --base=/inkling/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: inkling/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
