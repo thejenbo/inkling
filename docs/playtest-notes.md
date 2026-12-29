@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue reacts first** (asked 2026-12-29). Hue's sticker lands on each page just after he pops up, matching his
+  reaction (never the skull), white, with “Hue” on a white tag in the open pile. Every name tag's letters now have
+  the thin white outline the avatars' initials have.
 - **“Keep coloring” reminder** (asked 2026-12-29). Once a party, a done player who leaves the page alone for 25 s
   gets “Still time! Keep coloring until the round ends.” (`src/hooks/useKeepColoringReminder.ts`).
 - **Avatars in pick order** (asked 2026-12-23). The avatars go in the order players pick pages, starting with whoever

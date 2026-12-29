@@ -1,4 +1,4 @@
-import type { Splotch } from './rules';
+import type { HueReaction, Splotch, Sticker } from './rules';
 
 export type PlayerId = string;
 export type PageId = string;
@@ -105,6 +105,11 @@ export interface CompletedRound {
   pages: { playerId: PlayerId; fills: Record<RegionId, Fill> }[];
   /** Page owner → reactions. Shown on each page's reveal only; the gallery shows no counts. */
   reactions: Record<PlayerId, Reaction[]>;
+  /**
+   * Page owner → Hue's reaction to it, and the sticker he sends with it: random, none repeated in the reveal, the same
+   * on every phone. Hue reacts first on each page, to show players how stickers work (spec: Teaching reactions).
+   */
+  hue: Record<PlayerId, { reaction: HueReaction; sticker: Sticker }>;
 }
 
 export type Phase =

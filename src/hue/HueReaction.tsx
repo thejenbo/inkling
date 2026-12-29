@@ -14,9 +14,9 @@ import sunglassesEyes from '../assets/hue/reactions/sunglasses-eyes.svg';
 import sunglasses from '../assets/hue/reactions/sunglasses.svg';
 import wowEyes from '../assets/hue/reactions/wow-eyes.svg';
 
-/** The four reactions (Figma's poses, and the Rive file's machines). */
-export const HUE_REACTIONS = ['sunglasses', 'stars', 'hearts', 'wow'] as const;
-export type HueReactionPose = (typeof HUE_REACTIONS)[number];
+/** The four reactions (Figma's poses, and the Rive file's machines). The party engine picks one per page. */
+export type { HueReaction as HueReactionPose } from '../party/rules';
+import type { HueReaction as HueReactionPose } from '../party/rules';
 
 /**
  * Figma "Hue Reaction Animation Placeholder": Hue peeking up from the bottom of a reveal slide, reacting to the page

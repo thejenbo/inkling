@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { HUE_REACTIONS } from './HueReaction';
+import { HUE_REACTIONS } from './rules';
 import { revealReactions } from './revealReactions';
 
 /** A repeatable stand-in for Math.random. */

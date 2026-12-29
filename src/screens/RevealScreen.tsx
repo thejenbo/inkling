@@ -11,7 +11,6 @@ import { type Slide, SlideIndicators } from '../components/SlideIndicators';
 import type { StickerSender } from '../components/StickerStack';
 import { seatedPlayers } from '../crew';
 import { HueRevealReaction } from '../hue/HueRevealReaction';
-import { revealReactions } from '../hue/revealReactions';
 import { PAGES, type PartyConnection, type PartyState, RULES, SPLOTCHES, type Sticker, STICKERS } from '../party';
 import { usePartyEvents, usePartyState } from '../party/react';
 import { fitGallery } from '../galleryLayout';
@@ -89,14 +88,21 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
   // The slide you've landed on, or null mid-swipe. Hue reacts to a page only once you've landed on it, and pops down as
   // soon as you start swiping away.
   const [settled, setSettled] = useState<number | null>(() => (startOnGallery.current ? pageCount : 0));
-  // A random reaction for each page, none repeated, new each reveal.
-  const reactions = useMemo(
-    () => revealReactions(pageCount),
-    // A new order for each round's reveal (and if the page count changes), not on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [last?.number, pageCount],
+  // Hue's reaction to each page comes with the round (random, none repeated, the same on every phone).
+  const huePose = settled !== null && settled < pageCount ? (last?.hue[last.pages[settled]!.playerId]?.reaction ?? null) : null;
+
+  // Hue reacts first on each page (playtest 2026-12-29): his sticker lands just after he pops up, before the robots'
+  // and friends'. Once he has stuck it on a page it stays there. Coming back to the gallery, he already has.
+  const [hueStuck, setHueStuck] = useState<ReadonlySet<string>>(() =>
+    startOnGallery.current ? new Set(last?.pages.map((p) => p.playerId)) : new Set(),
   );
-  const huePose = settled !== null && settled < pageCount ? (reactions[settled] ?? null) : null;
+  const hueOn = huePose && settled !== null ? last!.pages[settled]!.playerId : null;
+  useEffect(() => {
+    if (!hueOn || hueStuck.has(hueOn)) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setHueStuck((s) => new Set(s).add(hueOn)), reduce ? 0 : HUE_STICKER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [hueOn, hueStuck]);
 
   // Reaching the gallery is the one step the party hears about: it starts your 30 s of protected gallery time.
   const toldGallery = useRef(false);
@@ -156,7 +162,10 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
 
   // The page's drawing loads if it isn't already (it is when you colored it); frames show empty until then.
   const art = usePageArt(last?.pageId);
-  const pages = useMemo(() => (last ? revealPages(state, me, openedAt, art) : []), [state, last, me, openedAt, art]);
+  const pages = useMemo(
+    () => (last ? revealPages(state, me, openedAt, art, hueStuck) : []),
+    [state, last, me, openedAt, art, hueStuck],
+  );
   const galleryLayout = fitGallery(
     pages.length,
     stageWidth,
@@ -277,7 +286,13 @@ interface RevealPage extends GalleryPage {
 }
 
 /** The last round's pages in join order, with their frames, pictures and stickers, as the viewer sees them. */
-function revealPages(state: PartyState, me: string, openedAt: number, art: PageArt | null): RevealPage[] {
+function revealPages(
+  state: PartyState,
+  me: string,
+  openedAt: number,
+  art: PageArt | null,
+  hueStuck: ReadonlySet<string>,
+): RevealPage[] {
   const last = state.lastRound!;
   const pageInfo = PAGES.find((p) => p.id === last.pageId);
   return last.pages.map(({ playerId, fills }) => {
@@ -288,6 +303,11 @@ function revealPages(state: PartyState, me: string, openedAt: number, art: PageA
 
     const stickers = Object.fromEntries(STICKERS.map((s) => [s, [] as StickerSender[]])) as Record<Sticker, StickerSender[]>;
     const sentByMe = new Set<Sticker>();
+    // Hue's comes first: he reacts before anyone. No identity color, so it's white, name tag and all.
+    const hue = last.hue[playerId];
+    if (hue && hueStuck.has(playerId)) {
+      stickers[hue.sticker].push({ id: HUE_SENDER, name: 'Hue', color: '', fresh: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+    }
     for (const r of last.reactions[playerId] ?? []) {
       const sticker = r.sticker as Sticker;
       if (!stickers[sticker]) continue;
@@ -307,6 +327,10 @@ function revealPages(state: PartyState, me: string, openedAt: number, art: PageA
     return { id: playerId, ownerId: playerId, ownerName, ownerColor: owner?.color ?? '', shape, label, page: picture, picture, stickers, sentByMe };
   });
 }
+
+/** How long after Hue starts popping up on a page his sticker lands (the pop up is about a second). */
+const HUE_STICKER_DELAY_MS = 1200;
+const HUE_SENDER = 'hue';
 
 // Figma: the slide starts 16px under the top bar (REVEAL.slideTop in src/revealLayout.ts, which places the dots).
 const SLIDE_TOP = 16;

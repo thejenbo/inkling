@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { advance, applyCommand, createParty } from './engine';
 import { PAGES } from './pages';
-import { RULES } from './rules';
+import { HUE_STICKERS, RULES } from './rules';
 import { seededRandom } from './simulation/random';
 import type { Command, PartyEvent, PartyState, Phase, Round } from './types';
 
@@ -369,6 +369,14 @@ describe('reveal', () => {
   it('shows only pages with fills', () => {
     const h = revealing();
     expect(h.state.lastRound?.pages.map((p) => p.playerId)).toEqual(['a', 'c']);
+  });
+
+  it('gives each page a different Hue reaction, with the sticker that matches it (never the skull)', () => {
+    const { hue } = revealing().state.lastRound!;
+    expect(Object.keys(hue)).toEqual(['a', 'c']);
+    expect(new Set(Object.values(hue).map((h) => h.reaction)).size).toBe(2);
+    for (const h of Object.values(hue)) expect(h.sticker).toBe(HUE_STICKERS[h.reaction]);
+    expect(Object.values(HUE_STICKERS)).not.toContain('skull');
   });
 
   it('lets people who colored react to any page, back and forth, until they reach the gallery', () => {
