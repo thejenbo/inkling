@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Robots play less alike** (asked 2026-12-29). Random names, colors and personalities per party, finish times that
+  scale with the page, the extra minute only sometimes (and not when nearly done), and an early robot sticker on
+  every page.
 - **Stand-in pages removed** (asked 2026-12-29). Only Jenny's six pages are left. Mirrored Folk Botanicals is in both
   Plants and Patterns; a category with no pages would have no tab.
 - **Lobby splotches touching** (asked 2026-12-29). On short screens they're drawn at 0.9 size and the lower left one

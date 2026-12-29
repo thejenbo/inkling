@@ -6,6 +6,7 @@
  * Planned times are remembered per round, so re-planning after every change doesn't keep pushing actions back.
  */
 import { currentPicker, galleryGateOpensAt, isMinuteOffered, lobbyPlayers } from '../engine';
+import { IDENTITY_COLORS } from '../../identity';
 import { RULES, STICKERS, type Sticker } from '../rules';
 import type { Command, Guest, Page, PartyState } from '../types';
 import { hashSeed, seededRandom } from './random';
@@ -13,14 +14,17 @@ import { hashSeed, seededRandom } from './random';
 export interface BotProfile extends Guest {
   /** Time after the party is created before they open the link. Ignored for the creator. */
   joinAfterMs: number;
-  /** About how long they take to finish a page and tap "I'm done". */
+  /**
+   * About how long they take to finish an average page and tap "I'm done". Intricate pages and pages with more shapes
+   * take longer, simple ones less (see `pageEffort`), and each round varies a little.
+   */
   colorForMs: number;
   fillEveryMs: number;
   pickAfterMs: number;
   lingerInGalleryMs: number;
   /** Chance of reacting to each other player's page in the reveal, 0–1. */
   reactChance: number;
-  /** Chance of tapping +1:00 when it's offered, 0–1. */
+  /** Chance, each round, of tapping +1:00 when it's offered, 0–1. Only if they're still well short of done. */
   addMinuteChance: number;
   /** Exit the party this far into the given round. */
   leave?: { round: number; afterMs: number };
@@ -48,6 +52,8 @@ export class Bot {
     readonly profile: BotProfile,
     private pages: readonly Page[],
     seed: number,
+    /** Every bot in the party, this one included: they take turns being the first to react to a page. */
+    private crewIds: readonly string[] = [profile.id],
   ) {
     this.id = profile.id;
     this.random = seededRandom(hashSeed(profile.id) ^ seed);
@@ -130,15 +136,23 @@ export class Bot {
         if (fillAt < quietFrom) {
           plans.push({ at: fillAt, key: `fill:${n}:${fills}`, make: () => this.paint(r.pageId, fills) });
         }
-        const doneAt = r.startedAt + this.once(`done:${n}`, () => this.jitter(profile.colorForMs));
+        const page = this.pages.find((pg) => pg.id === r.pageId);
+        const doneAt = r.startedAt + this.once(`done:${n}`, () => this.jitter(profile.colorForMs * pageEffort(page)));
         if (doneAt < quietFrom) plans.push({ at: doneAt, key: `done:${n}`, make: () => ({ type: 'markDone' }) });
 
         if (p.nudgedAt !== null && now < quietFrom) {
           const at = p.nudgedAt + this.once(`still:${n}:${p.nudgedAt}`, () => 1_000 + this.random() * 4_000);
           plans.push({ at, key: `still:${n}:${p.nudgedAt}`, make: () => ({ type: 'stillHere' }) });
         }
-        if (r.countdown && !r.extensionUsed && this.once(`wantsMinute:${n}`, () => +(this.random() < profile.addMinuteChance))) {
-          const offeredAt = r.countdown.endsAt - RULES.extensionOfferMs;
+        // Only sometimes, and only if they're still far from done when time runs short (playtest 2026-12-29: every
+        // robot taking the minute every round made rounds drag).
+        const offeredAt = r.countdown ? r.countdown.endsAt - RULES.extensionOfferMs : Infinity;
+        if (
+          r.countdown &&
+          !r.extensionUsed &&
+          doneAt - offeredAt > FAR_FROM_DONE_MS &&
+          this.once(`wantsMinute:${n}`, () => +(this.random() < profile.addMinuteChance))
+        ) {
           const at = Math.max(now, offeredAt + this.once(`minuteDelay:${n}`, () => 2_000 + this.random() * 18_000));
           if (at < quietFrom && (now < offeredAt || isMinuteOffered(r, this.id, now))) {
             plans.push({ at, key: `minute:${n}`, make: () => ({ type: 'addMinute' }) });
@@ -149,7 +163,10 @@ export class Bot {
     }
   }
 
-  /** Swipes through the pages one by one, reacting to some, then moves on to the gallery. */
+  /**
+   * Swipes through the pages one by one, reacting to some, then moves on to the gallery. On each page one bot (they
+   * take turns) reacts early, a second or two after Hue, so every page gets a sticker while you're still on it.
+   */
   private revealPlans(s: PartyState): BotPlan[] {
     const last = s.lastRound;
     if (!last) return [];
@@ -158,8 +175,14 @@ export class Bot {
     const plans: BotPlan[] = [];
     last.pages.forEach(({ playerId: owner }, k) => {
       const key = `react:${n}:${owner}`;
-      if (owner === this.id || !this.once(`wants:${key}`, () => +(this.random() < this.profile.reactChance))) return;
-      const at = last.endedAt + k * slot + this.once(`delay:${key}`, () => 800 + this.random() * slot * 0.7);
+      if (owner === this.id) return;
+      const reactors = this.crewIds.filter((id) => id !== owner && last.players.includes(id) && s.players[id]?.status === 'present');
+      const first = reactors.length > 0 && reactors[(k + n) % reactors.length] === this.id;
+      if (!first && !this.once(`wants:${key}`, () => +(this.random() < this.profile.reactChance))) return;
+      const delay = first
+        ? this.once(`early:${key}`, () => 1_800 + this.random() * 1_200)
+        : this.once(`delay:${key}`, () => 3_500 + this.random() * slot * 0.6);
+      const at = last.endedAt + k * slot + delay;
       plans.push({ at, key, make: () => ({ type: 'react', pageOwnerId: owner, sticker: this.sticker() }) });
     });
     plans.push({ at: last.endedAt + last.pages.length * slot + 1_000, key: `gallery:${n}`, make: () => ({ type: 'seeGallery' }) });
@@ -191,42 +214,69 @@ export class Bot {
   }
 }
 
-/** PLACEHOLDER cast. Colors are from the identity palette (src/identity.ts), as in the Figma lobby: green, purple, blue. */
+/** How far from done a bot must still be, when +1:00 is offered, to want it. */
+const FAR_FROM_DONE_MS = 60_000;
+
+/**
+ * How much work a page is, about 1 for an average one: intricate pages take longer than simple ones, and more shapes
+ * take longer (Carnival Chaos's 196 about half again as long as a 90-shape page). 0.6–2.
+ */
+export function pageEffort(page: Pick<Page, 'detail' | 'regionIds'> | undefined): number {
+  if (!page) return 1;
+  const detail = page.detail === 'intricate' ? 1.15 : 0.85;
+  const shapes = Math.sqrt(page.regionIds.length / 90);
+  return Math.min(2, Math.max(0.6, detail * shapes));
+}
+
+type Personality = Omit<BotProfile, 'id' | 'name' | 'color' | 'joinAfterMs' | 'leave' | 'goQuiet'>;
+
+/** Loose personalities, so the robots don't all play alike (playtest 2026-12-29). */
+export const PERSONALITIES = {
+  /** Done first, picks fast, doesn't hang around. */
+  speedy: { colorForMs: 4 * 60_000, fillEveryMs: 7_000, pickAfterMs: 15_000, lingerInGalleryMs: 15_000, reactChance: 0.7, addMinuteChance: 0.2 },
+  /** Takes their time over every shape, and over picking. */
+  careful: { colorForMs: 10 * 60_000, fillEveryMs: 16_000, pickAfterMs: 60_000, lingerInGalleryMs: 50_000, reactChance: 0.5, addMinuteChance: 0.3 },
+  /** Stickers everything. */
+  cheerleader: { colorForMs: 7 * 60_000, fillEveryMs: 11_000, pickAfterMs: 35_000, lingerInGalleryMs: 40_000, reactChance: 0.95, addMinuteChance: 0.25 },
+  /** Colors along, rarely reacts. */
+  quiet: { colorForMs: 8 * 60_000, fillEveryMs: 13_000, pickAfterMs: 45_000, lingerInGalleryMs: 25_000, reactChance: 0.25, addMinuteChance: 0.25 },
+} satisfies Record<string, Personality>;
+
+const JOIN_AFTER_MS = [4_000, 9_000, 15_000];
+
+/**
+ * PLACEHOLDER cast, the same every time, for the scenarios (?scenario=), which count on who's who. Colors are from the
+ * identity palette (src/identity.ts), as in the Figma lobby: green, purple, blue.
+ */
 export const DEFAULT_BOTS: readonly BotProfile[] = [
-  {
-    id: 'bot-mo',
-    name: 'Mo',
-    color: '#98ff54',
-    joinAfterMs: 4_000,
-    colorForMs: 5 * 60_000,
-    fillEveryMs: 9_000,
-    pickAfterMs: 20_000,
-    lingerInGalleryMs: 20_000,
-    reactChance: 0.8,
-    addMinuteChance: 0.3,
-  },
-  {
-    id: 'bot-priya',
-    name: 'Priya',
-    color: '#bc81fe',
-    joinAfterMs: 9_000,
-    colorForMs: 8 * 60_000,
-    fillEveryMs: 12_000,
-    pickAfterMs: 45_000,
-    lingerInGalleryMs: 35_000,
-    reactChance: 0.6,
-    addMinuteChance: 0.6,
-  },
-  {
-    id: 'bot-sam',
-    name: 'Sam',
-    color: '#80bdfe',
-    joinAfterMs: 15_000,
-    colorForMs: 11 * 60_000,
-    fillEveryMs: 15_000,
-    pickAfterMs: 70_000,
-    lingerInGalleryMs: 50_000,
-    reactChance: 0.5,
-    addMinuteChance: 0.8,
-  },
+  { id: 'bot-mo', name: 'Mo', color: '#98ff54', joinAfterMs: JOIN_AFTER_MS[0]!, ...PERSONALITIES.speedy },
+  { id: 'bot-priya', name: 'Priya', color: '#bc81fe', joinAfterMs: JOIN_AFTER_MS[1]!, ...PERSONALITIES.cheerleader },
+  { id: 'bot-sam', name: 'Sam', color: '#80bdfe', joinAfterMs: JOIN_AFTER_MS[2]!, ...PERSONALITIES.careful },
 ];
+
+const NAMES = ['Mo', 'Priya', 'Sam', 'Jules', 'Ana', 'Kai', 'Noor', 'Theo', 'Rosa', 'Ben', 'Lu', 'Dev', 'Ines', 'Omar'];
+
+/**
+ * A fresh cast for a real party: three robots with different names, colors and personalities each time. Their colors
+ * avoid yours (`avoidColor`) and each other's.
+ */
+export function randomCrew(random: () => number, avoidColor?: string): BotProfile[] {
+  const names = shuffle([...NAMES], random);
+  const colors = shuffle(IDENTITY_COLORS.map((c) => c.value).filter((c) => c.toLowerCase() !== avoidColor?.toLowerCase()), random);
+  const personalities = shuffle(Object.values(PERSONALITIES), random);
+  return JOIN_AFTER_MS.map((joinAfterMs, i) => ({
+    id: `bot-${names[i]!.toLowerCase()}`,
+    name: names[i]!,
+    color: colors[i]!,
+    joinAfterMs,
+    ...personalities[i]!,
+  }));
+}
+
+function shuffle<T>(items: T[], random: () => number): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j]!, items[i]!];
+  }
+  return items;
+}

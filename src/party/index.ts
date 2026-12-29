@@ -4,5 +4,5 @@ export { activeParticipants, currentPicker, galleryGateOpensAt, isMinuteOffered,
 export { isForPlayer, type PartyConnection } from './connection';
 export { PAGES } from './pages';
 export { createSimulatedParty, type SimulatedParty, type SimulatedPartyOptions } from './simulation/host';
-export { DEFAULT_BOTS, type BotProfile } from './simulation/bots';
+export { DEFAULT_BOTS, randomCrew, type BotProfile } from './simulation/bots';
 export { ManualClock, realClock, SkippingClock, type Clock } from './simulation/clock';
