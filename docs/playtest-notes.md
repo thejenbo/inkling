@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **“Keep coloring” reminder** (asked 2026-12-29). Once a party, a done player who leaves the page alone for 25 s
+  gets “Still time! Keep coloring until the round ends.” (`src/hooks/useKeepColoringReminder.ts`).
 - **Avatars in pick order** (asked 2026-12-23). The avatars go in the order players pick pages, starting with whoever
   picks next, so the next picker sees they're up from the reveal on (they used to go by seat, which drifts when
   someone leaves and a new player takes the seat).
