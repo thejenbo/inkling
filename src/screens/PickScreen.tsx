@@ -36,7 +36,7 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
   const nudge = msLeft !== null && msLeft <= RULES.pickNudgeMs ? { durationMs: RULES.pickNudgeMs, msLeft } : null;
 
   if (!phase || !me) return null;
-  const pages = PAGES.filter((p) => phase.tab === 'all' || p.category === phase.tab);
+  const pages = PAGES.filter((p) => phase.tab === 'all' || p.categories.includes(phase.tab));
   const selected = phase.previewPageId;
 
   return (

@@ -636,7 +636,7 @@ function huePicks(d: Draft, reason: 'timeout' | 'picker-left') {
 function randomPage(d: Draft, tab: CategoryTab, exclude: PageId | null): PageId {
   const { pages, random } = d.ctx;
   const unplayed = (p: Page) => !(p.id in d.s.playedPages);
-  const inTab = pages.filter((p) => tab === 'all' || p.category === tab);
+  const inTab = pages.filter((p) => tab === 'all' || p.categories.includes(tab));
   for (const tier of [inTab.filter(unplayed), pages.filter(unplayed), pages]) {
     if (tier.length === 0) continue;
     const others = tier.filter((p) => p.id !== exclude);

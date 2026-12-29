@@ -10,7 +10,8 @@ export type CategoryTab = 'all' | Category;
 export interface Page {
   id: PageId;
   title: string;
-  category: Category;
+  /** Its tabs: one category, or more (Mirrored Folk Botanicals is plants and patterns). */
+  categories: readonly Category[];
   detail: 'simple' | 'intricate';
   regionIds: readonly RegionId[];
 }

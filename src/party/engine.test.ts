@@ -284,15 +284,15 @@ describe('picking', () => {
     const h = party(['a', 'b']);
     h.send('a', { type: 'startRound' });
     h.wait(RULES.lobbyCountdownMs);
-    h.send('a', { type: 'openTab', tab: 'plants' });
+    h.send('a', { type: 'openTab', tab: 'animals' });
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
       h.send('a', { type: 'chooseForMe' });
       seen.push(h.phase('picking').previewPageId!);
     }
     for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
-    const plants = PAGES.filter((p) => p.category === 'plants').map((p) => p.id);
-    for (const id of seen) expect(plants).toContain(id);
+    const animals = PAGES.filter((p) => p.categories.includes('animals')).map((p) => p.id);
+    for (const id of seen) expect(animals).toContain(id);
   });
 });
 

@@ -59,7 +59,7 @@ export function PageArtPaths({ pageId, art, fills, onTap }: PageArtPathsProps) {
 }
 
 const styles = stylex.create({
-  // The stand-ins: each shape outlined.
+  // Art without line art: each shape outlined.
   outlined: {
     fill: color.background,
     stroke: color.border,

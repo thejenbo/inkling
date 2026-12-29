@@ -2,19 +2,21 @@ import * as stylex from '@stylexjs/stylex';
 import { ToggleButton } from 'themis-ds';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 
-import type { CategoryTab } from '../party';
+import { type Category, type CategoryTab, PAGES } from '../party';
 
-const TABS: readonly { id: CategoryTab; label: string }[] = [
+const ALL_TABS: readonly { id: CategoryTab; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'animals', label: 'Animals' },
   { id: 'food', label: 'Food' },
   { id: 'plants', label: 'Plants' },
   { id: 'patterns', label: 'Patterns' },
 ];
+const TABS = ALL_TABS.filter((tab) => tab.id === 'all' || PAGES.some((p) => p.categories.includes(tab.id as Category)));
 
 /**
  * Figma "Category Toggles": Themis ToggleButtons, one on at a time. The row scrolls sideways when it doesn't fit, as
- * in Figma, where "Patterns" runs off the edge.
+ * in Figma, where "Patterns" runs off the edge. A category with no pages has no tab (Jenny,
+ * 2026-12-29).
  */
 export function CategoryTabs({ value, onChange }: { value: CategoryTab; onChange: (tab: CategoryTab) => void }) {
   return (

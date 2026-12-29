@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Stand-in pages removed** (asked 2026-12-29). Only Jenny's six pages are left. Mirrored Folk Botanicals is in both
+  Plants and Patterns; a category with no pages would have no tab.
 - **Lobby splotches touching** (asked 2026-12-29). On short screens they're drawn at 0.9 size and the lower left one
   sits lower, keeping at least about 15px between any two, whichever shapes land where.
 - **Hue reacts first** (asked 2026-12-29). Hue's sticker lands on each page just after he pops up, matching his
