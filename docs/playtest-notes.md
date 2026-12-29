@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Lobby splotches touching** (asked 2026-12-29). On short screens they're drawn at 0.9 size and the lower left one
+  sits lower, keeping at least about 15px between any two, whichever shapes land where.
 - **Hue reacts first** (asked 2026-12-29). Hue's sticker lands on each page just after he pops up, matching his
   reaction (never the skull), white, with “Hue” on a white tag in the open pile. Every name tag's letters now have
   the thin white outline the avatars' initials have.
