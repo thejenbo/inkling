@@ -2,6 +2,7 @@ import {
   type BotProfile,
   type Command,
   createSimulatedParty,
+  currentPicker,
   DEFAULT_BOTS,
   type Guest,
   type PartyState,
@@ -313,6 +314,37 @@ export const SCENARIOS: readonly Scenario[] = [
       run.act({ type: 'playAgain' });
     },
     check: (s, me) => s.players[me]?.location === 'lobby' && s.players[MO]?.location !== 'lobby',
+  },
+  {
+    name: 'waiting-for-picker',
+    title: 'Waiting on the picker',
+    description: 'Back in the lobby, Mo picks next but doesn’t press start. You wait on Mo, then the countdown starts on its own.',
+    group: 'After the round',
+    // Mo (the next picker) comes back with you but never presses start; Priya and Sam stay on the gallery, so the group
+    // isn't all back either: the 60-second soft limit starts the countdown.
+    bots: bots((b) => ({
+      addMinuteChance: 0,
+      lingerInGalleryMs: b.id === MO ? 5_000 : 30 * MIN,
+      startAfterMs: b.id === MO ? 30 * MIN : undefined,
+    })),
+    setup: (run) => {
+      startColoring(run, { fills: 8 });
+      run.act({ type: 'markDone' });
+      run.until((s) => s.players[run.me]?.location === 'reveal', { stepMs: 5_000, maxMs: 30 * MIN });
+      run.act({ type: 'seeGallery' });
+      run.act({ type: 'playAgain' });
+      run.until((s) => s.players[MO]?.location === 'lobby', { stepMs: 1_000, maxMs: 5 * MIN });
+      // Long enough on "waiting for Mo..." to read it, then the countdown.
+      const ph = run.state().phase;
+      if (ph.kind === 'lobby' && ph.softLimitAt !== null) run.skip(ph.softLimitAt - run.clock.now() - 8_000);
+    },
+    check: (s, me) =>
+      s.phase.kind === 'lobby' &&
+      s.phase.countdownEndsAt === null &&
+      s.players[me]?.location === 'lobby' &&
+      s.players[MO]?.location === 'lobby' &&
+      s.players[PRIYA]?.location === 'gallery' &&
+      currentPicker(s) === MO,
   },
   {
     name: 'late-join',

@@ -26,6 +26,8 @@ export interface BotProfile extends Guest {
   reactChance: number;
   /** Chance, each round, of tapping +1:00 when it's offered, 0–1. Only if they're still well short of done. */
   addMinuteChance: number;
+  /** As the picker in the lobby, about how long they wait before pressing start. @default 4 s */
+  startAfterMs?: number;
   /** Exit the party this far into the given round. */
   leave?: { round: number; afterMs: number };
   /** Stop coloring this far into the given round and ignore "Still coloring?", so they go idle. */
@@ -102,7 +104,7 @@ export class Bot {
         const count = lobbyPlayers(s).length;
         const gate = galleryGateOpensAt(s);
         if (currentPicker(s) === this.id && ph.countdownEndsAt === null && count >= RULES.minPlayersToStart && gate !== null) {
-          const at = Math.max(gate, this.once(`start:${ph.round}:${count}`, () => now + this.jitter(4_000)));
+          const at = Math.max(gate, this.once(`start:${ph.round}:${count}`, () => now + this.jitter(profile.startAfterMs ?? 4_000)));
           return [{ at, key: `start:${ph.round}:${count}`, make: () => ({ type: 'startRound' }) }];
         }
         return [];

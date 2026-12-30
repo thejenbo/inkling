@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **“Waiting on the picker” scenario** (asked 2026-12-30). `?scenario=waiting-for-picker`: back in the lobby, Mo
+  picks next but doesn't press start, and the soft limit starts the countdown.
 - **Robots play less alike** (asked 2026-12-29). Random names, colors and personalities per party, finish times that
   scale with the page, the extra minute only sometimes (and not when nearly done), and an early robot sticker on
   every page.
