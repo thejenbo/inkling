@@ -20,7 +20,7 @@ interface RevealSlideProps {
   /** Who sent each sticker to this page, oldest first. */
   stickers: Record<Sticker, StickerSender[]>;
   /** Present while the viewer can still react (they colored this round and haven't moved on to the gallery). */
-  react?: { pageName: string; sent: ReadonlySet<Sticker>; onReact: (sticker: Sticker) => void };
+  react?: { pageName: string; sent: ReadonlySet<Sticker>; onReact: (sticker: Sticker) => void; pulse?: boolean };
   /**
    * How much to shrink the slide to fit a shorter screen (1 is Figma's size; see `revealScale` in src/revealLayout.ts). The react button
    * stays full size, so it's still easy to tap.
@@ -65,7 +65,7 @@ export function RevealSlide({ shape, ownerName, ownerColor, page, stickers, reac
       </div>
       {react && (
         <div {...stylex.props(styles.actions)} style={{ right: ACTIONS_RIGHT * scale, top: ACTIONS_TOP * scale }}>
-          <ReactButton pageName={react.pageName} sent={react.sent} onReact={react.onReact} />
+          <ReactButton pageName={react.pageName} sent={react.sent} onReact={react.onReact} pulse={react.pulse} />
         </div>
       )}
     </div>
