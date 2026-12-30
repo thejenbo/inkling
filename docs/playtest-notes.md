@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue hanging off the lobby card on wide screens** (asked 2026-12-30). Hue and his line are now placed from the
+  card, not the screen's column, so he stays 8.5px left of it at any width (phones are unchanged).
 - **“Waiting on the picker” scenario** (asked 2026-12-30). `?scenario=waiting-for-picker`: back in the lobby, Mo
   picks next but doesn't press start, and the soft limit starts the countdown.
 - **Robots play less alike** (asked 2026-12-29). Random names, colors and personalities per party, finish times that
