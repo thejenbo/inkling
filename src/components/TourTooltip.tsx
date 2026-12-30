@@ -18,7 +18,7 @@ interface TourTooltipProps {
   title: string;
   /** Shows the "try it" tag: the tip is something to do, not just look at. */
   tryIt?: boolean;
-  /** "1 of 6". Left out for the "No problem!" tip. */
+  /** "1 of 7". Left out for the "No problem!" tip. */
   step?: { index: number; count: number };
   children: ReactNode;
   /** Under the text: "Whoops, not yet!" on the crew tip. */

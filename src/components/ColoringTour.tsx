@@ -21,7 +21,7 @@ export interface TourTargets {
 }
 
 /** What the player just did, so "try it" tips can notice. */
-export type TourSignal = 'hue' | 'pad' | 'fill' | 'recents-open' | 'recents-closed' | 'redo' | 'done';
+export type TourSignal = 'hue' | 'pad' | 'fill' | 'pan' | 'zoom' | 'recents-open' | 'recents-closed' | 'redo' | 'done';
 
 type TourState =
   | { kind: 'off' }
@@ -51,6 +51,13 @@ const TIPS: readonly Tip[] = [
     text: 'Slide across the rainbow to pick a color, then drag inside the box below to make it lighter, darker, or softer.',
   },
   { title: 'Fill a shape', tryIt: true, target: 'page', placement: 'bottom', text: 'Tap any shape to fill it with your color.' },
+  {
+    title: 'Get a closer look',
+    tryIt: true,
+    target: 'page',
+    placement: 'bottom',
+    text: 'Pinch to zoom in and out, and drag to move around the page. Perfect for those teeny shapes!',
+  },
   {
     title: 'Your color stash',
     tryIt: true,
@@ -91,6 +98,16 @@ const TIPS: readonly Tip[] = [
     text: 'Tap ? anytime to see these tips again.',
   },
 ];
+
+/**
+ * Tips that stay put while you try them say "Nice! Next" once you have (Figma): both parts of the color picker, or
+ * both panning and zooming the page.
+ */
+function triedIt(title: string, tried: ReadonlySet<TourSignal>): boolean {
+  if (title === 'Pick a color') return tried.has('hue') && tried.has('pad');
+  if (title === 'Get a closer look') return tried.has('pan') && tried.has('zoom');
+  return false;
+}
 
 const SEEN_KEY = 'inkling.tourSeen';
 /** "No problem!" closes by itself after this long (spec: Help button). */
@@ -205,8 +222,8 @@ export function useColoringTour(targets: TourTargets, { welcome }: { welcome?: b
             nextLabel={
               state.index === TIPS.length - 1
                 ? 'Got it'
-                : state.index === 0 && tried.current.has('hue') && tried.current.has('pad')
-                  ? 'Nice work! Next'
+                : triedIt(TIPS[state.index].title, tried.current)
+                  ? 'Nice! Next'
                   : 'Next'
             }
           >
