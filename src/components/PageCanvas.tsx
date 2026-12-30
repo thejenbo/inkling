@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
 
-import { usePanZoom } from '../hooks/usePanZoom';
+import { type PanZoomGesture, usePanZoom } from '../hooks/usePanZoom';
 import { inkling } from '../tokens/inkling.stylex';
 import type { PageArt } from '../pages';
 import type { Fill, RegionId } from '../party';
@@ -16,6 +16,8 @@ interface PageCanvasProps {
   title: string;
   /** A shape was tapped. */
   onTap: (regionId: RegionId) => void;
+  /** The page was panned or zoomed. */
+  onGesture?: (kind: PanZoomGesture) => void;
 }
 
 /**
@@ -27,7 +29,7 @@ interface PageCanvasProps {
  * Fills its positioned parent. Shapes aren't reachable by keyboard or screen reader yet (logged in
  * docs/discrepancies.md).
  */
-export function PageCanvas({ pageId, art, fills, title, onTap }: PageCanvasProps) {
+export function PageCanvas({ pageId, art, fills, title, onTap, onGesture }: PageCanvasProps) {
   const frame = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const clear = useRef<HTMLDivElement>(null);
@@ -35,7 +37,7 @@ export function PageCanvas({ pageId, art, fills, title, onTap }: PageCanvasProps
     const [, , width = 1, height = 1] = art.viewBox.split(/[\s,]+/).map(Number);
     return { width, height };
   }, [art.viewBox]);
-  const { base, onClickCapture } = usePanZoom(size, { frame, content, clear });
+  const { base, onClickCapture } = usePanZoom(size, { frame, content, clear }, onGesture);
 
   return (
     <div ref={frame} {...stylex.props(styles.frame)} onClickCapture={onClickCapture} data-testid="page-canvas">

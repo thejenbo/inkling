@@ -24,10 +24,16 @@ interface Point {
  * band the bars leave clear (zoomed all the way out, the whole page fits in it). Sets `--zoom` on `content`, for
  * anything drawn around the page that should keep its size. Returns the page's base size (to draw it at) and a click-capture handler for the frame.
  */
+export type PanZoomGesture = 'pan' | 'zoom';
+
 export function usePanZoom(
   art: Size,
   refs: { frame: RefObject<HTMLElement | null>; content: RefObject<HTMLElement | null>; clear: RefObject<HTMLElement | null> },
+  /** The player panned or zoomed the page (for the tour's "Get a closer look" tip). */
+  onGesture?: (kind: PanZoomGesture) => void,
 ) {
+  const gestureRef = useRef(onGesture);
+  gestureRef.current = onGesture;
   const [base, setBase] = useState<Size | null>(null);
   const view = useRef<View | null>(null);
   const measured = useRef<{ frame: Frame; base: Size } | null>(null);
@@ -108,6 +114,7 @@ export function usePanZoom(
       if (isDouble && m && view.current) {
         lastTap = null;
         animateTo(doubleTapView(view.current, point.x, point.y, m.frame, m.base));
+        gestureRef.current?.('zoom');
       } else {
         lastTap = { at: now, point };
       }
@@ -129,6 +136,7 @@ export function usePanZoom(
         if (travelled < TAP_SLOP && !gestured.current) return;
         gestured.current = true;
         apply(panBy(view.current, after.x - before.x, after.y - before.y, m.frame, m.base));
+        gestureRef.current?.('pan');
         return;
       }
       // Two fingers: zoom by how much they spread, about their midpoint, and pan as the midpoint moves.
@@ -143,6 +151,7 @@ export function usePanZoom(
       const midAfter = { x: (after.x + other.x) / 2, y: (after.y + other.y) / 2 };
       const zoomed = zoomAt(view.current, spreadAfter / spreadBefore, midBefore.x, midBefore.y, m.frame, m.base);
       apply(panBy(zoomed, midAfter.x - midBefore.x, midAfter.y - midBefore.y, m.frame, m.base));
+      gestureRef.current?.('zoom');
     };
 
     const onUp = (e: PointerEvent) => {
@@ -188,6 +197,7 @@ export function usePanZoom(
       const box = frameEl.getBoundingClientRect();
       if (e.ctrlKey) apply(zoomAt(view.current, Math.exp(-e.deltaY / 100), e.clientX - box.left, e.clientY - box.top, m.frame, m.base));
       else apply(panBy(view.current, -e.deltaX, -e.deltaY, m.frame, m.base));
+      gestureRef.current?.(e.ctrlKey ? 'zoom' : 'pan');
     };
 
     // Safari on iOS zooms the whole page on a pinch unless told not to.

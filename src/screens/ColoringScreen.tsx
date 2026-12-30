@@ -222,7 +222,7 @@ export function ColoringScreen({
           if ((e.target as Element).closest('[data-testid="page-canvas"]')) reminder.onTouch();
         }}
       >
-        {art && <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} />}
+        {art && <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} onGesture={tour.notify} />}
         {/* What the "Fill a shape" tip highlights: the page between the top bar and the tools. */}
         <div ref={targets.page} {...stylex.props(styles.pageTarget)} aria-hidden="true" />
         <div ref={targets.toolbar} {...stylex.props(styles.top)}>
