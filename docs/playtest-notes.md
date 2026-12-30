@@ -20,6 +20,7 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **White outline on “try it”** (asked 2026-12-30), like the name tags.
 - **“There's still time!”** (asked 2026-12-30): the keep-coloring reminder now reads “There's still time! Keep
   coloring until the round ends.”
 - **Hue's lobby line while friends are on the gallery** (asked 2026-12-30). A full party no longer says “The crew’s
