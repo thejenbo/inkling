@@ -112,11 +112,13 @@ export class Bot {
 
       case 'picking': {
         if (ph.pickerId !== this.id) return [];
+        // Robots always pick in time: Hue picks for a robot only in a scenario that makes it (playtest, 2026-12-30).
         if (!ph.previewPageId) {
-          const at = ph.startedAt + this.once(`pick:${ph.round}`, () => this.jitter(profile.pickAfterMs));
+          const planned = ph.startedAt + this.once(`pick:${ph.round}`, () => this.jitter(profile.pickAfterMs));
+          const at = Math.min(planned, ph.endsAt - PICK_MARGIN_MS);
           return [{ at, key: `pick:${ph.round}`, make: () => ({ type: 'chooseForMe' }) }];
         }
-        const at = this.once(`confirm:${ph.round}`, () => now + this.jitter(2_500));
+        const at = Math.min(this.once(`confirm:${ph.round}`, () => now + this.jitter(2_500)), ph.endsAt - PICK_MARGIN_MS / 2);
         return [{ at, key: `confirm:${ph.round}`, make: () => ({ type: 'confirmPage' }) }];
       }
 
@@ -216,6 +218,9 @@ export class Bot {
   }
 }
 
+/** A robot picker has chosen a page by this long before the pick runs out, and confirmed it by half of it. */
+const PICK_MARGIN_MS = 8_000;
+
 /** How far from done a bot must still be, when +1:00 is offered, to want it. */
 const FAR_FROM_DONE_MS = 60_000;
 
@@ -234,14 +239,14 @@ type Personality = Omit<BotProfile, 'id' | 'name' | 'color' | 'joinAfterMs' | 'l
 
 /** Loose personalities, so the robots don't all play alike (playtest 2026-12-29). */
 export const PERSONALITIES = {
-  /** Done first, picks fast, doesn't hang around. */
-  speedy: { colorForMs: 4 * 60_000, fillEveryMs: 7_000, pickAfterMs: 15_000, lingerInGalleryMs: 15_000, reactChance: 0.7, addMinuteChance: 0.2 },
-  /** Takes their time over every shape, and over picking. */
-  careful: { colorForMs: 10 * 60_000, fillEveryMs: 16_000, pickAfterMs: 60_000, lingerInGalleryMs: 50_000, reactChance: 0.5, addMinuteChance: 0.3 },
+  /** Done first, picks in seconds, doesn't hang around. */
+  speedy: { colorForMs: 4 * 60_000, fillEveryMs: 7_000, pickAfterMs: 8_000, lingerInGalleryMs: 15_000, reactChance: 0.7, addMinuteChance: 0.2 },
+  /** Takes their time over every shape, and over picking (but picks in time). */
+  careful: { colorForMs: 10 * 60_000, fillEveryMs: 16_000, pickAfterMs: 40_000, lingerInGalleryMs: 50_000, reactChance: 0.5, addMinuteChance: 0.3 },
   /** Stickers everything. */
-  cheerleader: { colorForMs: 7 * 60_000, fillEveryMs: 11_000, pickAfterMs: 35_000, lingerInGalleryMs: 40_000, reactChance: 0.95, addMinuteChance: 0.25 },
+  cheerleader: { colorForMs: 7 * 60_000, fillEveryMs: 11_000, pickAfterMs: 18_000, lingerInGalleryMs: 40_000, reactChance: 0.95, addMinuteChance: 0.25 },
   /** Colors along, rarely reacts. */
-  quiet: { colorForMs: 8 * 60_000, fillEveryMs: 13_000, pickAfterMs: 45_000, lingerInGalleryMs: 25_000, reactChance: 0.25, addMinuteChance: 0.25 },
+  quiet: { colorForMs: 8 * 60_000, fillEveryMs: 13_000, pickAfterMs: 28_000, lingerInGalleryMs: 25_000, reactChance: 0.25, addMinuteChance: 0.25 },
 } satisfies Record<string, Personality>;
 
 const JOIN_AFTER_MS = [4_000, 9_000, 15_000];

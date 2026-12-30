@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Robots pick at different speeds** (asked 2026-12-30), from a few seconds to about 40, and always in time: Hue
+  picks for a robot only in the “Time runs out on the pick” scenario.
 - **White outline on “try it”** (asked 2026-12-30), like the name tags.
 - **“There's still time!”** (asked 2026-12-30): the keep-coloring reminder now reads “There's still time! Keep
   coloring until the round ends.”
