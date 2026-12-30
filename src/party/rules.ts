@@ -22,7 +22,7 @@ export const RULES = {
   lobbyCountdownMs: 10_000,
   softLimitMs: 60_000,
   protectedGalleryMs: 30_000,
-  pickMs: 90_000,
+  pickMs: 60_000,
   pickNudgeMs: 30_000,
 
   // Party lifetime (spec: When a party ends, Server rules)

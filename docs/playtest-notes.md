@@ -20,6 +20,15 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue's lobby line clear of Hue** (asked 2026-12-30). Long lines, or the larger type on wide screens, ran onto
+  Hue's right paw (and on a 360px phone every line touched his ear). The line now starts just past his ear and grows
+  up into the space above instead of down onto his paw.
+- **One-minute pick** (asked 2026-12-30). The pick timer is 1:00 instead of 1:30; the nudge still comes at 0:30.
+- **Robots pick at different speeds** (asked 2026-12-30), from a few seconds to about 40, and always in time: Hue
+  picks for a robot only in the “Time runs out on the pick” scenario.
+- **White outline on “try it”** (asked 2026-12-30), like the name tags.
+- **“There's still time!”** (asked 2026-12-30): the keep-coloring reminder now reads “There's still time! Keep
+  coloring until the round ends.”
 - **Hue's lobby line while friends are on the gallery** (asked 2026-12-30). A full party no longer says “The crew’s
   all here!” while someone's still looking at the pages: “Waiting on a friend still admiring the gallery!” (“a few
   friends” for more), and during the countdown “Here we go! A friend in the gallery can still join the round.”

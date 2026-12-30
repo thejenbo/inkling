@@ -94,3 +94,25 @@ describe('robots and the extra minute', () => {
     expect(minutes(farFromDone).length).toBeGreaterThan(0);
   });
 });
+
+describe('robots picking', () => {
+  it('pick at different speeds, but always before the pick runs out', () => {
+    const speeds = Object.values(PERSONALITIES).map((p) => p.pickAfterMs);
+    expect(new Set(speeds).size).toBe(speeds.length);
+    // Even a robot set to take far too long picks in time: Hue picks only in the scenario that makes it.
+    const dawdlers = DEFAULT_BOTS.map((b) => ({ ...b, pickAfterMs: 10 * MIN }));
+    for (const seed of [1, 2, 3]) {
+      const clock = new ManualClock(1_000_000);
+      const sim = createSimulatedParty({ me: { id: 'me', name: 'Jenny', color: '#ffcc00' }, role: 'joiner', clock, seed, bots: dawdlers });
+      const picks: string[] = [];
+      sim.connection.onEvent((e) => {
+        if (e.type === 'roundStarted') picks.push(e.pickedBy);
+      });
+      void sim.connection.send({ type: 'join', name: 'Jenny', color: '#ffcc00' });
+      clock.advance(5 * MIN);
+      sim.dispose();
+      expect(picks.length).toBeGreaterThan(0);
+      expect(picks).not.toContain('hue');
+    }
+  });
+});

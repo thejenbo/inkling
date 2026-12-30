@@ -4,6 +4,7 @@ import { Button as AriaButton } from 'react-aria-components';
 import { Button, DismissableTooltip, type TooltipPlacement } from 'themis-ds';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
+import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
@@ -144,6 +145,11 @@ const styles = stylex.create({
     fontWeight: font.weightSemibold,
     fontSize: '11px',
     lineHeight: 'normal',
+    // A thin white outline on the letters, like the sticker name tags and avatar initials (Jenny, 2026-12-30). Drawn
+    // under the letters, so 3px shows as 1.5px outside them.
+    WebkitTextStrokeWidth: '3px',
+    WebkitTextStrokeColor: primitive.grayscale000,
+    paintOrder: 'stroke fill',
   },
   step: {
     fontWeight: font.weightRegular,
