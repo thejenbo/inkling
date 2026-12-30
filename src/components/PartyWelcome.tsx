@@ -212,9 +212,17 @@ const styles = stylex.create({
     animationTimingFunction: easing.standard,
     animationFillMode: 'both',
   },
-  // Figma: 3px in from the column, which is half a pixel outside the card.
+  // Figma: 171px wide, 3px in from the column (half a pixel outside the card), from the top. Kept clear of Hue
+  // (Jenny, 2026-12-30): it starts 166px into the card, just past his ear, so on a narrow phone it narrows instead of
+  // sliding over him; and a line that runs longer than three phone lines (or is set larger, on wide screens) grows
+  // up into the space above rather than down onto his right paw. The box ends 24px above the card (where three
+  // 24px lines from Figma's 2px top end) and is at least three lines tall, so shorter lines still start at the top.
   speechLobby: {
-    width: '171px',
+    width: 'auto',
+    left: '166px',
     right: '-0.5px',
+    top: 'auto',
+    bottom: '24px',
+    minHeight: '72px',
   },
 });

@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue's lobby line clear of Hue** (asked 2026-12-30). Long lines, or the larger type on wide screens, ran onto
+  Hue's right paw (and on a 360px phone every line touched his ear). The line now starts just past his ear and grows
+  up into the space above instead of down onto his paw.
 - **One-minute pick** (asked 2026-12-30). The pick timer is 1:00 instead of 1:30; the nudge still comes at 0:30.
 - **Robots pick at different speeds** (asked 2026-12-30), from a few seconds to about 40, and always in time: Hue
   picks for a robot only in the “Time runs out on the pick” scenario.
