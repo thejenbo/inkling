@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Gallery layouts for two and three pages** (asked 2026-12-30, Figma V2). Three pages: the first on its own on the
+  left, centered against the other two stacked on the right. Two pages: bigger frames stepping down from top left to
+  bottom right. Both scale with the screen and narrow to fit above the dots. Scenarios: “The gallery, three pages”
+  and “The gallery, two pages”.
 - **Hue on the left of the reveal, and a bigger “I'm done”** (asked 2026-12-30, Figma V2). Hue peeks up from the
   bottom-left corner of each revealed page, mirrored; the done button is Themis's medium size (54 × 32) and reads
   “I'm done”.
