@@ -9,7 +9,8 @@
  *
  * Time and randomness come in through the context, never from globals, which keeps every rule testable.
  */
-import { RULES, type Splotch, SPLOTCHES, STICKERS } from './rules';
+import { HUE_STICKERS, RULES, type Splotch, SPLOTCHES, STICKERS } from './rules';
+import { revealReactions } from './revealReactions';
 import type {
   CategoryTab,
   Command,
@@ -635,7 +636,7 @@ function huePicks(d: Draft, reason: 'timeout' | 'picker-left') {
 function randomPage(d: Draft, tab: CategoryTab, exclude: PageId | null): PageId {
   const { pages, random } = d.ctx;
   const unplayed = (p: Page) => !(p.id in d.s.playedPages);
-  const inTab = pages.filter((p) => tab === 'all' || p.category === tab);
+  const inTab = pages.filter((p) => tab === 'all' || p.categories.includes(tab));
   for (const tier of [inTab.filter(unplayed), pages.filter(unplayed), pages]) {
     if (tier.length === 0) continue;
     const others = tier.filter((p) => p.id !== exclude);
@@ -780,6 +781,7 @@ function endRound(d: Draft, reason: 'time' | 'everyone-done' | 'nobody-active') 
     .map((p) => p.playerId)
     .sort((a, b) => s.players[a]!.joinOrder - s.players[b]!.joinOrder);
   const players = Object.keys(r.participants);
+  const hue = revealReactions(pageOwners.length, d.ctx.random);
   s.lastRound = {
     number: r.number,
     pageId: r.pageId,
@@ -788,6 +790,7 @@ function endRound(d: Draft, reason: 'time' | 'everyone-done' | 'nobody-active') 
     players,
     pages: pageOwners.map((id) => ({ playerId: id, fills: r.participants[id]!.fills })),
     reactions: Object.fromEntries(pageOwners.map((id) => [id, []])),
+    hue: Object.fromEntries(pageOwners.map((id, i) => [id, { reaction: hue[i]!, sticker: HUE_STICKERS[hue[i]!] }])),
   };
 
   // The between-rounds idle clock starts now for everyone, not at the last thing they did: a player who was done

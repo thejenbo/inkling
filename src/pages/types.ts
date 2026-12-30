@@ -9,7 +9,7 @@ export interface PageArt {
   regions: readonly Region[];
   /**
    * Line art drawn over the regions, as filled shapes (Jenny's pages). With it, regions have no outlines of their own:
-   * the line art is the outline. Without it (the stand-ins), each region is outlined.
+   * the line art is the outline. Without it, each region is outlined.
    */
   lines?: readonly string[];
   /**

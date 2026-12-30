@@ -36,7 +36,7 @@ export function createSimulatedParty(options: SimulatedPartyOptions): SimulatedP
   const random = seededRandom(seed);
   const creator: Guest = role === 'creator' ? me : bots[0]!;
   let state = createParty({ id: `sim-${seed}`, creator, now: clock.now() });
-  const crew = bots.map((profile) => new Bot(profile, pages, seed));
+  const crew = bots.map((profile) => new Bot(profile, pages, seed, bots.map((b) => b.id)));
 
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(event: PartyEvent) => void>();

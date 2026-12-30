@@ -47,3 +47,18 @@ export type Splotch = (typeof SPLOTCHES)[number];
 /** Figma "Reaction Stickers", in the reaction menu's order. Each player can send each one once per page. */
 export const STICKERS = ['heart', 'party', 'star', 'skull'] as const;
 export type Sticker = (typeof STICKERS)[number];
+
+/** Hue's reactions on the reveal (the Rive file's four machines). Each page gets one, none repeated in a reveal. */
+export const HUE_REACTIONS = ['sunglasses', 'stars', 'hearts', 'wow'] as const;
+export type HueReaction = (typeof HUE_REACTIONS)[number];
+
+/**
+ * The sticker Hue sends with each reaction, to match it (Jenny, 2026-12-29): the star (it wears shades) with
+ * sunglasses or star eyes, the heart with heart eyes. Wow eyes has no match, so the party face. Never the skull.
+ */
+export const HUE_STICKERS: Record<HueReaction, Sticker> = {
+  sunglasses: 'star',
+  stars: 'star',
+  hearts: 'heart',
+  wow: 'party',
+};

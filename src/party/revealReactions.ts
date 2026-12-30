@@ -1,12 +1,12 @@
-import { HUE_REACTIONS, type HueReactionPose } from './HueReaction';
+import { HUE_REACTIONS, type HueReaction } from './rules';
 
 /**
  * Hue's reaction for each of a reveal's `count` pages: in random order, with none repeated in the reveal. (A party has
  * at most four pages, one per seat, and there are four reactions. Past that they'd start over, in a new order that
  * doesn't repeat the one just shown.)
  */
-export function revealReactions(count: number, random: () => number = Math.random): HueReactionPose[] {
-  const order: HueReactionPose[] = [];
+export function revealReactions(count: number, random: () => number = Math.random): HueReaction[] {
+  const order: HueReaction[] = [];
   while (order.length < count) {
     const round = shuffle([...HUE_REACTIONS], random);
     // Starting over: don't show the same reaction twice in a row.

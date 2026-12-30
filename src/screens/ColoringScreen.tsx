@@ -24,6 +24,7 @@ import { useRoundToasts } from '../hooks/useRoundToasts';
 import { activeParticipants, type Fill, PAGES, type PartyConnection, RULES, type RegionId, type Round } from '../party';
 import { usePartyState } from '../party/react';
 import { usePageArt } from '../pages';
+import { useKeepColoringReminder } from '../hooks/useKeepColoringReminder';
 import { ToastLine } from '../toastLine';
 
 /** One step of undo history: a shape and what it held before and after. */
@@ -85,6 +86,12 @@ export function ColoringScreen({
   const [line] = useState(() => new ToastLine());
   useEffect(() => () => line.clear(), [line]);
   const { minuteOffered } = useRoundToasts({ connection, line, doneIsPending: grace });
+  const reminder = useKeepColoringReminder({
+    connection,
+    line,
+    committedDone: round?.participants[me]?.done ?? false,
+    msLeft,
+  });
 
   const targets: TourTargets = {
     panel: useRef<HTMLDivElement>(null),
@@ -137,6 +144,7 @@ export function ColoringScreen({
     if (before?.color === hex) return;
     const after: Fill = { type: 'solid', color: hex };
     paint(regionId, after, 'fill');
+    reminder.onFill();
     setRecent((r) => [hex, ...r.filter((c) => c !== hex)].slice(0, MAX_RECENT));
     setUndoStack((s) => [...s, { regionId, before, after }]);
     setRedoStack([]);
@@ -207,7 +215,13 @@ export function ColoringScreen({
 
   return (
     <div {...stylex.props(styles.screen)} data-testid="coloring">
-      <div {...stylex.props(styles.stage)}>
+      <div
+        {...stylex.props(styles.stage)}
+        // Any touch on the page (a tap, a drag, a pinch) counts as still coloring, for the keep-coloring reminder.
+        onPointerDownCapture={(e) => {
+          if ((e.target as Element).closest('[data-testid="page-canvas"]')) reminder.onTouch();
+        }}
+      >
         {art && <PageCanvas pageId={page.id} art={art} title={page.title} fills={mine.fills} onTap={fillRegion} />}
         {/* What the "Fill a shape" tip highlights: the page between the top bar and the tools. */}
         <div ref={targets.page} {...stylex.props(styles.pageTarget)} aria-hidden="true" />

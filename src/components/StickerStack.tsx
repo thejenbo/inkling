@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
+import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
@@ -17,6 +18,7 @@ export interface StickerSender {
   id: string;
   /** "you" for the viewer. */
   name: string;
+  /** Their identity color, or '' for one who has none (Hue): a white sticker and name tag. */
   color: string;
   /** Landed while the reveal was open (not already there when it opened): it pops in. */
   fresh?: boolean;
@@ -90,7 +92,7 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
           {senders.map((s) => (
             <span key={s.id} {...stylex.props(styles.named)}>
               <span data-sender={s.id} {...stylex.props(styles.slot)}>
-                <PlacedSticker sticker={sticker} color={s.color} />
+                <PlacedSticker sticker={sticker} color={s.color || color.background} />
               </span>
               <IdentityScope color={s.color}>
                 <span data-name-tag {...stylex.props(styles.name)}>
@@ -110,7 +112,7 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
                 {...stylex.props(styles.slot, s.fresh && !popped.current.has(s.id) && styles.pop)}
                 style={{ marginRight: i === senders.length - 1 ? 0 : -(PLACED[sticker].width - step) }}
               >
-                <PlacedSticker sticker={sticker} color={s.color} />
+                <PlacedSticker sticker={sticker} color={s.color || color.background} />
               </span>
             ))}
           </span>
@@ -279,5 +281,10 @@ const styles = stylex.create({
     fontSize: font.sizeXs,
     lineHeight: font.lineHeightXs,
     whiteSpace: 'nowrap',
+    // Black letters with a thin white outline, like the avatars' initials, on every tag (Hue's white one too, so they
+    // all render alike). The stroke is drawn under the letters, so 3px shows as 1.5px outside them.
+    WebkitTextStrokeWidth: '3px',
+    WebkitTextStrokeColor: primitive.grayscale000,
+    paintOrder: 'stroke fill',
   },
 });

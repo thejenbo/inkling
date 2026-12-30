@@ -1,4 +1,4 @@
-import type { Splotch } from './rules';
+import type { HueReaction, Splotch, Sticker } from './rules';
 
 export type PlayerId = string;
 export type PageId = string;
@@ -10,7 +10,8 @@ export type CategoryTab = 'all' | Category;
 export interface Page {
   id: PageId;
   title: string;
-  category: Category;
+  /** Its tabs: one category, or more (Mirrored Folk Botanicals is plants and patterns). */
+  categories: readonly Category[];
   detail: 'simple' | 'intricate';
   regionIds: readonly RegionId[];
 }
@@ -105,6 +106,11 @@ export interface CompletedRound {
   pages: { playerId: PlayerId; fills: Record<RegionId, Fill> }[];
   /** Page owner → reactions. Shown on each page's reveal only; the gallery shows no counts. */
   reactions: Record<PlayerId, Reaction[]>;
+  /**
+   * Page owner → Hue's reaction to it, and the sticker he sends with it: random, none repeated in the reveal, the same
+   * on every phone. Hue reacts first on each page, to show players how stickers work (spec: Teaching reactions).
+   */
+  hue: Record<PlayerId, { reaction: HueReaction; sticker: Sticker }>;
 }
 
 export type Phase =

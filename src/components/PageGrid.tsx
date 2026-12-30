@@ -22,7 +22,7 @@ interface PageGridProps {
 /**
  * Figma "Coloring Page Option List": the pages in the open category, two to a row, as a single-select radio group.
  * The chosen page gets a thick border and a check. Jenny's pages show their drawing (named by their title for screen
- * readers); stand-ins show their title (Figma's cards are blank placeholders).
+ * readers); a page without a thumbnail shows its title (Figma's cards are blank placeholders).
  */
 export function PageGrid({ pages, selected, onSelect }: PageGridProps) {
   const selectedRef = useRef<HTMLLabelElement>(null);

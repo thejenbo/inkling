@@ -3,7 +3,8 @@ import { ToastRegion } from 'themis-ds';
 
 import { seatedPlayers } from './crew';
 import { identityColor, type IdentityColorId } from './identity';
-import { createSimulatedParty, RULES, type SimulatedParty, SPLOTCHES } from './party';
+import { createSimulatedParty, randomCrew, RULES, type SimulatedParty, SPLOTCHES } from './party';
+import { seededRandom } from './party/simulation/random';
 import { usePartyEvents, usePartyState } from './party/react';
 import { loadProfile, type Profile, saveProfile } from './profile';
 import { findScenario, startScenario } from './scenarios';
@@ -19,6 +20,12 @@ import { WaitingScreen } from './screens/WaitingScreen';
  * (a pretend player created it), to try the joiner's side. `?demo` adds a "try a scenario" menu to the entry screen,
  * and `?scenario=<name>` opens straight into one (spec: Prototype: demo mode and testing).
  */
+/** A new party's robots: a different cast, and different luck, each time (scenarios keep theirs fixed). */
+function freshCrew(avoidColor?: string) {
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  return { seed, bots: randomCrew(seededRandom(seed), avoidColor) };
+}
+
 export function App() {
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [invited, setInvited] = useState(() => new URLSearchParams(location.search).has('invite'));
@@ -53,7 +60,7 @@ export function App() {
   // A friend's party already exists before you join it: start its simulation as soon as the link opens.
   useEffect(() => {
     if (!invited) return;
-    const sim = createSimulatedParty({ me: { id: profile.id, name: profile.name, color: '' }, role: 'joiner' });
+    const sim = createSimulatedParty({ me: { id: profile.id, name: profile.name, color: '' }, role: 'joiner', ...freshCrew() });
     setParty(sim);
     return () => sim.dispose();
   }, [invited, profile.id]);
@@ -80,7 +87,7 @@ export function App() {
     if (party) {
       void party.connection.send({ type: 'join', name: me.name, color: me.color });
     } else {
-      setParty(createSimulatedParty({ me, role: 'creator' }));
+      setParty(createSimulatedParty({ me, role: 'creator', ...freshCrew(me.color) }));
     }
     setJoined(true);
   };

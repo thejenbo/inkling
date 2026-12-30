@@ -20,6 +20,18 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Robots play less alike** (asked 2026-12-29). Random names, colors and personalities per party, finish times that
+  scale with the page, the extra minute only sometimes (and not when nearly done), and an early robot sticker on
+  every page.
+- **Stand-in pages removed** (asked 2026-12-29). Only Jenny's six pages are left. Mirrored Folk Botanicals is in both
+  Plants and Patterns; a category with no pages would have no tab.
+- **Lobby splotches touching** (asked 2026-12-29). On short screens they're drawn at 0.9 size and the lower left one
+  sits lower, keeping at least about 15px between any two, whichever shapes land where.
+- **Hue reacts first** (asked 2026-12-29). Hue's sticker lands on each page just after he pops up, matching his
+  reaction (never the skull), white, with “Hue” on a white tag in the open pile. Every name tag's letters now have
+  the thin white outline the avatars' initials have.
+- **“Keep coloring” reminder** (asked 2026-12-29). Once a party, a done player who leaves the page alone for 25 s
+  gets “Still time! Keep coloring until the round ends.” (`src/hooks/useKeepColoringReminder.ts`).
 - **Avatars in pick order** (asked 2026-12-23). The avatars go in the order players pick pages, starting with whoever
   picks next, so the next picker sees they're up from the reveal on (they used to go by seat, which drifts when
   someone leaves and a new player takes the seat).
