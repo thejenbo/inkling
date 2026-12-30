@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **“There's still time!”** (asked 2026-12-30): the keep-coloring reminder now reads “There's still time! Keep
+  coloring until the round ends.”
 - **Hue's lobby line while friends are on the gallery** (asked 2026-12-30). A full party no longer says “The crew’s
   all here!” while someone's still looking at the pages: “Waiting on a friend still admiring the gallery!” (“a few
   friends” for more), and during the countdown “Here we go! A friend in the gallery can still join the round.”

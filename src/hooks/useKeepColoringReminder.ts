@@ -57,7 +57,7 @@ export function useKeepColoringReminder({
     // The wrap-up countdown toast wins: try again once it's gone.
     if (line.has('wrap-up')) return void (timer.current = setTimeout(remind, 2_000));
     remindedParties.add(connection);
-    line.push('keep-coloring', 'info', { description: 'Still time! Keep coloring until the round ends.' });
+    line.push('keep-coloring', 'info', { description: 'There’s still time! Keep coloring until the round ends.' });
   };
 
   // Committed as done: start the quiet time. Taking it back cancels everything.
