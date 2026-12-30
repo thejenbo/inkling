@@ -20,6 +20,11 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Hue on the left of the reveal, and a bigger “I'm done”** (asked 2026-12-30, Figma V2). Hue peeks up from the
+  bottom-left corner of each revealed page, mirrored; the done button is Themis's medium size (54 × 32) and reads
+  “I'm done”.
+- **React button pulse and open look** (asked 2026-12-30). On a player's first reveal the react button pulses on each
+  page, just after Hue's sticker lands, and with its menu open the smiley is Figma's filled-in yellow one.
 - **Hue's lobby line clear of Hue** (asked 2026-12-30). Long lines, or the larger type on wide screens, ran onto
   Hue's right paw (and on a 360px phone every line touched his ear). The line now starts just past his ear and grows
   up into the space above instead of down onto his paw.

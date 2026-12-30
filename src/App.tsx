@@ -92,7 +92,17 @@ export function App() {
     setJoined(true);
   };
 
-  if (party && joined) return <PartyView party={party} onExit={leave} tourWelcome={inScenario ? !!scenario?.tour : undefined} />;
+  if (party && joined) {
+    return (
+      <PartyView
+        party={party}
+        onExit={leave}
+        tourWelcome={inScenario ? !!scenario?.tour : undefined}
+        // Scenarios show the reveal as a first-timer sees it, react button pulse and all.
+        firstReveal={inScenario ? true : undefined}
+      />
+    );
+  }
   if ((invited || scenario) && !party) return null;
   return (
     <SetupWithParty
@@ -169,11 +179,14 @@ function PartyView({
   party,
   onExit,
   tourWelcome,
+  firstReveal: demoFirstReveal,
 }: {
   party: SimulatedParty;
   onExit: () => void;
   /** Whether the coloring page offers the first-time tour; by default, only on this browser's first coloring page. */
   tourWelcome?: boolean;
+  /** Whether the reveal counts as a first one (its react button pulses); by default, only this browser's first. */
+  firstReveal?: boolean;
 }) {
   const state = usePartyState(party.connection);
   const me = party.connection.me;
@@ -200,7 +213,7 @@ function PartyView({
   let screen;
   // The reveal and the gallery go at each player's own pace, whatever the party has moved on to.
   if (where === 'reveal' || where === 'gallery') {
-    screen = <RevealScreen connection={party.connection} onExit={onExit} />;
+    screen = <RevealScreen connection={party.connection} onExit={onExit} firstReveal={demoFirstReveal} />;
   } else if (watching) {
     screen = <RevealScreen connection={party.connection} onExit={onExit} onWatchDone={() => setWatchRound(null)} />;
   } else if (phase.kind === 'lobby') {

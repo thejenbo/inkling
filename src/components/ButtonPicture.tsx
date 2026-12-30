@@ -9,14 +9,14 @@ import { font } from 'themis-ds/tokens/typography.stylex';
 import checkDone from '../assets/doodles/check-done.svg';
 
 /**
- * A small picture of the "i’m done" button, set in a line of text ("Tap [i’m done] when…"). It looks like the micro
+ * A small picture of the "I’m done" button, set in a line of text ("Tap [I’m done] when…"). It looks like the micro
  * toggle in the top bar, off or on, but it's only a picture: the text around it says what it is, so screen readers
  * hear its words as part of the sentence. Themis has no inline button picture yet (logged in docs/themis-gaps.md).
  */
 export function ButtonPicture({ done }: { done: boolean }) {
   return (
     <span {...stylex.props(styles.picture, done && styles.on)}>
-      {done ? 'done' : 'i’m done'}
+      {done ? 'done' : 'I’m done'}
       {done && <img src={checkDone} alt="" width={7} height={7} />}
     </span>
   );

@@ -27,6 +27,8 @@ interface RevealScreenProps {
    * isn't told you're here. "Continue the party" (or the toast's "join") calls this to go back to the lobby view.
    */
   onWatchDone?: () => void;
+  /** Whether this counts as the player's first reveal (the react button pulses); by default, only on this browser's first. */
+  firstReveal?: boolean;
 }
 
 /**
@@ -37,7 +39,7 @@ interface RevealScreenProps {
  *
  * Players who joined mid-round watch it the same way, without the react button.
  */
-export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenProps) {
+export function RevealScreen({ connection, onExit, onWatchDone, firstReveal }: RevealScreenProps) {
   const state = usePartyState(connection);
   const me = connection.me;
   const myPlayer = state.players[me];
@@ -103,6 +105,23 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
     const timer = setTimeout(() => setHueStuck((s) => new Set(s).add(hueOn)), reduce ? 0 : HUE_STICKER_DELAY_MS);
     return () => clearTimeout(timer);
   }, [hueOn, hueStuck]);
+
+  // A player's first reveal: on each page, once Hue's sticker has landed, the react button pulses (as the help button
+  // does), unless they've already reacted there. Once per page; this browser remembers it's seen a reveal.
+  const reactable = !!last && !!myPlayer && last.players.includes(me) && myPlayer.location === 'reveal';
+  const [teaching] = useState(() => firstReveal ?? !localStorage.getItem(REVEAL_SEEN_KEY));
+  useEffect(() => {
+    if (reactable) localStorage.setItem(REVEAL_SEEN_KEY, '1');
+  }, [reactable]);
+  const [pulsed, setPulsed] = useState<ReadonlySet<string>>(() => new Set());
+  const [pulsing, setPulsing] = useState<string | null>(null);
+  const sentHere = hueOn ? (last?.reactions[hueOn] ?? []).some((r) => r.from === me) : false;
+  useEffect(() => {
+    if (!hueOn) return setPulsing(null);
+    if (!teaching || !reactable || sentHere || !hueStuck.has(hueOn) || pulsed.has(hueOn)) return;
+    setPulsed((s) => new Set(s).add(hueOn));
+    setPulsing(hueOn);
+  }, [hueOn, teaching, reactable, sentHere, hueStuck, pulsed]);
 
   // Reaching the gallery is the one step the party hears about: it starts your 30 s of protected gallery time.
   const toldGallery = useRef(false);
@@ -223,6 +242,7 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
                           pageName: p.label,
                           sent: p.sentByMe,
                           onReact: (sticker) => void connection.send({ type: 'react', pageOwnerId: p.ownerId, sticker }),
+                          pulse: pulsing === p.ownerId,
                         }
                       : undefined
                   }
@@ -258,7 +278,9 @@ export function RevealScreen({ connection, onExit, onWatchDone }: RevealScreenPr
 
         {/* One Hue for all the pages, staying in the corner while they slide under him. */}
         <div {...stylex.props(styles.hue)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
-          <HueRevealReaction pose={huePose} />
+          <span {...stylex.props(styles.mirrored)}>
+            <HueRevealReaction pose={huePose} />
+          </span>
         </div>
 
         <div ref={dots} {...stylex.props(styles.indicators)}>
@@ -331,6 +353,7 @@ function revealPages(
 /** How long after Hue starts popping up on a page his sticker lands (the pop up is about a second). */
 const HUE_STICKER_DELAY_MS = 1200;
 const HUE_SENDER = 'hue';
+const REVEAL_SEEN_KEY = 'inkling.revealSeen';
 
 // Figma: the slide starts 16px under the top bar (REVEAL.slideTop in src/revealLayout.ts, which places the dots).
 const SLIDE_TOP = 16;
@@ -382,15 +405,18 @@ const styles = stylex.create({
     justifyContent: 'center',
     paddingTop: `${SLIDE_TOP}px`,
   },
-  // Figma: Hue peeks up from the bottom edge, 24px in from the right. Shrinks with the slide, staying in that corner.
+  // Figma: Hue peeks up from the bottom edge, 24px in from the left, mirrored to face into the screen (Figma V2,
+  // 2026-12-30; he was in the bottom-right corner). Shrinks with the slide, staying in that corner.
   hue: {
     position: 'absolute',
     pointerEvents: 'none',
-    right: spacing.md,
+    left: spacing.md,
     bottom: 0,
     lineHeight: 0,
-    transformOrigin: '100% 100%',
+    transformOrigin: '0% 100%',
   },
+  // The animation and the still poses alike, so the Rive file needn't change.
+  mirrored: { display: 'block', transform: 'scaleX(-1)' },
   galleryBody: {
     display: 'flex',
     justifyContent: 'center',

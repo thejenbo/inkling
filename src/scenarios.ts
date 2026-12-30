@@ -177,7 +177,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     name: 'coloring',
     title: 'Coloring together',
-    description: 'A round under way. Tap shapes to fill them; tap “i’m done” when you’re happy.',
+    description: 'A round under way. Tap shapes to fill them; tap “I’m done” when you’re happy.',
     group: 'Coloring',
     bots: slowBots,
     setup: (run) => {
@@ -258,7 +258,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     name: 'last-one',
     title: 'The last one coloring',
-    description: 'Everyone else has left. Your “i’m done” starts the reveal.',
+    description: 'Everyone else has left. Your “I’m done” starts the reveal.',
     group: 'Coloring',
     bots: slowBots,
     setup: (run) => {
