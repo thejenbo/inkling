@@ -20,6 +20,7 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **One-minute pick** (asked 2026-12-30). The pick timer is 1:00 instead of 1:30; the nudge still comes at 0:30.
 - **Robots pick at different speeds** (asked 2026-12-30), from a few seconds to about 40, and always in time: Hue
   picks for a robot only in the “Time runs out on the pick” scenario.
 - **White outline on “try it”** (asked 2026-12-30), like the name tags.
