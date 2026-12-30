@@ -278,7 +278,9 @@ export function RevealScreen({ connection, onExit, onWatchDone, firstReveal }: R
 
         {/* One Hue for all the pages, staying in the corner while they slide under him. */}
         <div {...stylex.props(styles.hue)} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
-          <HueRevealReaction pose={huePose} />
+          <span {...stylex.props(styles.mirrored)}>
+            <HueRevealReaction pose={huePose} />
+          </span>
         </div>
 
         <div ref={dots} {...stylex.props(styles.indicators)}>
@@ -403,15 +405,18 @@ const styles = stylex.create({
     justifyContent: 'center',
     paddingTop: `${SLIDE_TOP}px`,
   },
-  // Figma: Hue peeks up from the bottom edge, 24px in from the right. Shrinks with the slide, staying in that corner.
+  // Figma: Hue peeks up from the bottom edge, 24px in from the left, mirrored to face into the screen (Figma V2,
+  // 2026-12-30; he was in the bottom-right corner). Shrinks with the slide, staying in that corner.
   hue: {
     position: 'absolute',
     pointerEvents: 'none',
-    right: spacing.md,
+    left: spacing.md,
     bottom: 0,
     lineHeight: 0,
-    transformOrigin: '100% 100%',
+    transformOrigin: '0% 100%',
   },
+  // The animation and the still poses alike, so the Rive file needn't change.
+  mirrored: { display: 'block', transform: 'scaleX(-1)' },
   galleryBody: {
     display: 'flex',
     justifyContent: 'center',
