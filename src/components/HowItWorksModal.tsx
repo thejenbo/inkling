@@ -50,7 +50,7 @@ const STEPS = [
   {
     title: 'No rush… mostly.',
     art: { src: clock, height: 46.79 },
-    body: 'Tap “i’m done” when you’re happy. Once half the crew’s done, it’s a two minute wrap-up.',
+    body: 'Tap “I’m done” when you’re happy. Once half the crew’s done, it’s a two minute wrap-up.',
   },
   {
     title: 'The big reveal!',
