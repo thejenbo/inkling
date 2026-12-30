@@ -300,6 +300,22 @@ export const SCENARIOS: readonly Scenario[] = [
     },
     check: (s, me) => s.players[me]?.location === 'gallery' && s.phase.kind === 'lobby' && s.phase.countdownEndsAt === null,
   },
+  ...([3, 2] as const).map(
+    (count): Scenario => ({
+      name: `gallery-${count}`,
+      title: `The gallery, ${count === 3 ? 'three' : 'two'} pages`,
+      description: `A smaller party: ${count === 3 ? 'you and two friends' : 'you and one friend'}, so the gallery lays out ${count} pages.`,
+      group: 'After the round',
+      bots: bots({ addMinuteChance: 0, lingerInGalleryMs: 30 * MIN }).slice(0, count - 1),
+      setup: (run) => {
+        startColoring(run, { fills: 8 });
+        run.act({ type: 'markDone' });
+        run.until((s) => s.players[run.me]?.location === 'reveal', { stepMs: 5_000, maxMs: 30 * MIN });
+        run.act({ type: 'seeGallery' });
+      },
+      check: (s, me) => s.players[me]?.location === 'gallery' && s.lastRound?.pages.length === count,
+    }),
+  ),
   {
     name: 'back-to-lobby',
     title: 'Back in the lobby',
