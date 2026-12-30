@@ -73,6 +73,13 @@ describe('scenarios', () => {
     expect(s.players.me?.location).toBe('gallery');
   });
 
+  it('waiting-for-picker: the picker never starts it, so the soft limit does', () => {
+    const s = play('waiting-for-picker', 3_000);
+    expect(s.phase.kind === 'lobby' && s.phase.countdownEndsAt).toBeNull();
+    const later = play('waiting-for-picker', 12_000);
+    expect(later.phase.kind === 'lobby' && later.phase.countdownEndsAt).not.toBeNull();
+  });
+
   it('late-join: the round ends and you were never in it', () => {
     const s = play('late-join', 8_000);
     expect(s.lastRound?.players).not.toContain('me');

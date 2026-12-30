@@ -47,15 +47,21 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
   const counting = msLeft !== null;
   const seconds = msLeft === null ? 0 : secondsLeft(msLeft);
 
-  // A full party (round 2 on, waiting on someone still on the gallery) has nobody left to invite.
-  const speech =
-    openPlaces === 0
-      ? 'The crew’s all here! Get ready to party!'
-      : counting
-        ? 'Here we go! Get ready to party!'
-        : openPlaces === 1
-          ? 'Use the link below to invite one more friend!'
-          : `Use the link below to invite up to ${openPlaces} friends!`;
+  // Hue's line (Jenny, 2026-12-30). Before the countdown: an open seat means invite someone; a full party is either all
+  // back, or waiting on friends still on the reveal or gallery (never named). During the countdown, friends still
+  // there can still hop in from their "join" toast.
+  const away = crew.filter((p) => p.onGallery).length;
+  const speech = counting
+    ? away === 0
+      ? 'Here we go! Get ready to party!'
+      : `Here we go! ${away === 1 ? 'A friend' : 'Friends'} in the gallery can still join the round.`
+    : openPlaces > 0
+      ? openPlaces === 1
+        ? 'Use the link below to invite one more friend!'
+        : `Use the link below to invite up to ${openPlaces} friends!`
+      : away === 0
+        ? 'The crew’s all here! Get ready to party!'
+        : `Waiting on ${away === 1 ? 'a friend' : 'a few friends'} still admiring the gallery!`;
 
   const button = counting
     ? `starting in ${seconds}...`

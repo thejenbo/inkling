@@ -118,7 +118,7 @@ export function PartyWelcome({
     return () => clearTimeout(timer);
   }, [speechShown, step, intro.length]);
   return (
-    <div {...stylex.props(styles.welcome)}>
+    <div {...stylex.props(styles.welcome, layout === 'lobby' && styles.welcomeLobby)}>
       <div {...stylex.props(styles.hue, layout === 'lobby' && styles.hueLobby, animated && styles.hueRive)}>
         {animated ? (
           <HueAnimation
@@ -162,9 +162,14 @@ const styles = stylex.create({
     // In Figma Hue starts 11px from the screen edge, 13px left of the content column.
     marginInlineStart: `calc(11px - ${spacing.md})`,
   },
-  // The lobby's card is narrower (338px, so 3.5px further in), which put the waving arm over the card's rounded
-  // corner, where its cut-off end showed. 8px further right, it comes down on the card's straight top edge.
-  hueLobby: { marginInlineStart: `calc(19px - ${spacing.md})` },
+  // The lobby's card is narrower (338px, centered), so Hue and his line are placed from the card, not the column:
+  // on wider screens the column grows and the card doesn't, and Hue was left hanging off its edge (Jenny,
+  // 2026-12-30). Same width and centering as the card.
+  welcomeLobby: { width: '338px', maxWidth: '100%', alignSelf: 'center' },
+  // 8.5px left of the card (on a 393px phone, 19px from the screen edge, as before): further in than Figma's 11px,
+  // because there the waving arm came down over the card's rounded corner, where its cut-off end showed. Here it
+  // comes down on the card's straight top edge.
+  hueLobby: { marginInlineStart: '-8.5px' },
   // The Rive canvas is taller than Hue's frame (room for confetti above) and sits on its bottom edge.
   hueRive: {
     position: 'relative',
@@ -207,8 +212,9 @@ const styles = stylex.create({
     animationTimingFunction: easing.standard,
     animationFillMode: 'both',
   },
+  // Figma: 3px in from the column, which is half a pixel outside the card.
   speechLobby: {
     width: '171px',
-    right: '3px',
+    right: '-0.5px',
   },
 });
