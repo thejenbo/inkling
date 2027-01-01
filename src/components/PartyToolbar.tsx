@@ -15,7 +15,7 @@ interface PartyToolbarProps {
   confirmExit?: boolean;
   /** The top-right slot: the timer while a countdown runs. Empty otherwise, but it keeps its space. */
   timer?: ReactNode;
-  /** Between the legend and the timer: "i'm done" while coloring. */
+  /** Between the legend and the timer: "I’m done" while coloring. */
   action?: ReactNode;
 }
 

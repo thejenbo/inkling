@@ -19,7 +19,7 @@ export function useRoundToasts({
 }: {
   connection: PartyConnection;
   line: ToastLine;
-  /** "i'm done" was tapped and is waiting out its grace period: no +1:00 offer meanwhile. */
+  /** "I’m done" was tapped and is waiting out its grace period: no +1:00 offer meanwhile. */
   doneIsPending: boolean;
 }): { minuteOffered: boolean } {
   const state = usePartyState(connection);

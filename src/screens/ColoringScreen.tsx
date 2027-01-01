@@ -37,7 +37,7 @@ interface Change {
 /** Colors used for fills that are kept: enough to fill the recent colors strip even when one is the current color. */
 const MAX_RECENT = SLOTS + 1;
 
-/** What happens next once "i'm done" commits, for its toast (Figma: the three "You’re marked done" toasts). */
+/** What happens next once "I’m done" commits, for its toast (Figma: the three "You’re marked done" toasts). */
 function doneMessage(round: Round, me: string, now: number): string {
   const active = activeParticipants(round);
   const others = active.filter((p) => p.playerId !== me);
@@ -49,8 +49,8 @@ function doneMessage(round: Round, me: string, now: number): string {
 }
 
 /**
- * The coloring round: the page, the color panel, recent colors, undo and redo, and "i'm done". Fills, color changes,
- * undo and redo are sent to the party as they happen; "i'm done" waits out a grace period on the phone first.
+ * The coloring round: the page, the color panel, recent colors, undo and redo, and "I’m done". Fills, color changes,
+ * undo and redo are sent to the party as they happen; "I’m done" waits out a grace period on the phone first.
  */
 export function ColoringScreen({
   connection,
@@ -75,7 +75,7 @@ export function ColoringScreen({
   const [undoStack, setUndoStack] = useState<Change[]>([]);
   const [redoStack, setRedoStack] = useState<Change[]>([]);
 
-  // "i'm done" shows right away but is only sent after the grace period (spec: "I'm done").
+  // "I’m done" shows right away but is only sent after the grace period (spec: "I'm done").
   const [grace, setGrace] = useState(false);
   const graceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(graceTimer.current ?? undefined), []);
@@ -112,7 +112,7 @@ export function ColoringScreen({
   // The done toast's picture of the button acts like the button; it calls the latest toggle.
   const toggleDoneRef = useRef<(on: boolean) => void>(() => {});
 
-  // The crew's done checks. Yours shows as soon as you tap "i'm done", on your phone only: the party hears it (and
+  // The crew's done checks. Yours shows as soon as you tap "I’m done", on your phone only: the party hears it (and
   // everyone else sees it) once the done toast's timer runs out without you taking it back.
   const players = useMemo(
     () =>

@@ -69,7 +69,7 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
       ? round === 1
         ? 'Start the party'
         : 'Start the next round'
-      : `waiting for ${picker?.name ?? 'the crew'}...`;
+      : `Waiting for ${picker?.name ?? 'the crew'}...`;
 
   return (
     <PartyScreen

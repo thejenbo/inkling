@@ -31,7 +31,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 - **Capitalization rules** (asked 2027-01-01, Figma V2). Single words and very short supporting phrases lowercase;
   phrases and sentences in sentence case; button pairs cased by the longer label; tour buttons in sentence case.
   Applied across the app: e.g. “Start the party”, “Continue the party”, “Pick for me”, “Party link”, “How does this
-  work?”, lowercase category tabs, and “leave” / “stay”.
+  work?”, “Waiting for Mo...” (fixed 2027-01-01, after the first pass missed it), lowercase category tabs, and “leave”
+  / “stay”.
 - **Recent colors named for screen readers** (asked 2027-01-01). Each recent color read out its hex code (“light
   blue, Use #7E9EFD”); now it's “light blue, use this color”, and the strip is a group called “Recent colors”. Visible
   color names (on the favorite-color swatches, maybe the current color) are still a design question.
