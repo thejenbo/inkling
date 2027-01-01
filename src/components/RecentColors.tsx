@@ -52,14 +52,17 @@ export function RecentColors({ ref, current, recent, onPick, onOpenChange }: Rec
         {...stylex.props(styles.strip, open && styles.open)}
         style={{ width: open ? OPEN_WIDTH : CLOSED_WIDTH }}
         id="recent-colors-strip"
+        role="group"
+        aria-label="Recent colors"
       >
         <span {...stylex.props(styles.swatch)}>
-          <ColorSwatch color={current} size="large" variant="outline" aria-label="Current color" />
+          <ColorSwatch color={current} size="large" variant="outline" aria-label="current color" />
         </span>
         {shown.map((c) => (
-          // Out of reach while the strip is closed.
+          // Out of reach while the strip is closed. Screen readers hear the color described, then what pressing does
+          // ("light blue, use this color"), not its hex code.
           <span key={c} {...stylex.props(styles.swatch)} inert={!open}>
-            <ColorPickerSwatch color={c} size="large" aria-label={`Use ${c}`} onPress={() => onPick(c)} data-testid="recent-color" />
+            <ColorPickerSwatch color={c} size="large" aria-label="use this color" onPress={() => onPick(c)} data-testid="recent-color" />
           </span>
         ))}
         {Array.from({ length: empty }, (_, i) => (
