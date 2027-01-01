@@ -4,11 +4,11 @@
  * black and white.
  */
 export const IDENTITY_COLORS = [
-  { id: 'red', name: 'red', value: '#fd7e8f' },
+  { id: 'red', name: 'red', value: '#fd7e80' },
   { id: 'orange', name: 'orange', value: '#ff8d54' },
   { id: 'yellow', name: 'yellow', value: '#ffd754' },
   { id: 'green', name: 'green', value: '#98ff54' },
-  { id: 'teal', name: 'teal', value: '#54ffdd' },
+  { id: 'aqua', name: 'aqua', value: '#54ffdd' },
   { id: 'blue', name: 'blue', value: '#80bdfe' },
   { id: 'purple', name: 'purple', value: '#bc81fe' },
   { id: 'pink', name: 'pink', value: '#fe75b3' },

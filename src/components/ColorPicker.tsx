@@ -11,6 +11,7 @@ import { font } from 'themis-ds/tokens/typography.stylex';
 import checkRed from '../assets/doodles/check-a.svg';
 import check from '../assets/doodles/check-b.svg';
 import { IDENTITY_COLORS, type IdentityColorId } from '../identity';
+import { ColorChip } from './ColorChip';
 
 interface ColorPickerProps {
   label: string;
@@ -20,6 +21,7 @@ interface ColorPickerProps {
 
 /** The "favorite color" choice on the setup card: eight Figma "Swatch"es as a single-select radio group. */
 export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
+  const chosen = IDENTITY_COLORS.find((c) => c.id === value);
   return (
     <RadioGroup
       value={value}
@@ -27,7 +29,16 @@ export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
       orientation="horizontal"
       {...stylex.props(styles.group)}
     >
-      <Label {...stylex.props(styles.label)}>{label}</Label>
+      {/* Figma: the chosen color's name beside the label, for anyone who can't tell the swatches apart by color. Hidden
+          from screen readers, which already hear it from the chosen swatch ("red, selected"). */}
+      <div {...stylex.props(styles.labelRow)}>
+        <Label {...stylex.props(styles.label)}>{label}</Label>
+        {chosen && (
+          <ColorChip color={chosen.value} aria-hidden>
+            {chosen.name}
+          </ColorChip>
+        )}
+      </div>
       <div {...stylex.props(styles.grid)}>
         {IDENTITY_COLORS.map((c) => (
           <Radio key={c.id} value={c.id} aria-label={c.name} {...stylex.props(styles.radio)}>
@@ -53,6 +64,11 @@ const styles = stylex.create({
     flexDirection: 'column',
     gap: spacing.xs,
     width: '100%',
+  },
+  labelRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   label: {
     fontFamily: fontTheme.familyBody,

@@ -94,7 +94,7 @@ function startColoring(run: ScenarioRun, { fills = 3 } = {}) {
   paint(run, fills);
 }
 
-const PALETTE = ['#fd7e8f', '#ffd754', '#80bdfe', '#98ff54', '#bc81fe', '#ff8d54', '#54ffdd', '#fe75b3'];
+const PALETTE = ['#fd7e80', '#ffd754', '#80bdfe', '#98ff54', '#bc81fe', '#ff8d54', '#54ffdd', '#fe75b3'];
 let painted = 0;
 
 /** Fills your next few shapes, in the page's own order. */
