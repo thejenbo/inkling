@@ -5,7 +5,7 @@ import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { HowItWorksLink } from './HowItWorksLink';
 import { HowItWorksModal } from './HowItWorksModal';
 
-/** The "how does this work?" link under the party card, and the modal it opens. */
+/** The "How does this work?" link under the party card, and the modal it opens. */
 export function HowItWorks() {
   const [open, setOpen] = useState(false);
   return (

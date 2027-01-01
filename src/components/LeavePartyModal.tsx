@@ -33,10 +33,10 @@ export function LeavePartyModal({ isOpen, onOpenChange, onLeave }: LeavePartyMod
             }}
             data-testid="leave-confirm"
           >
-            Leave
+            leave
           </Button>
           <Button variant="outline" onPress={close} data-testid="leave-cancel">
-            Stay
+            stay
           </Button>
         </>
       )}

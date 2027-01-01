@@ -29,7 +29,7 @@ interface PartySetupScreenProps {
   /** Saved details from an earlier party, prefilled quietly. */
   savedName: string;
   savedColor: IdentityColorId | null;
-  /** `?demo`: the "try a scenario" menu under the form. */
+  /** `?demo`: the "Try a scenario" menu under the form. */
   demo?: boolean;
   onSubmit: (details: { name: string; color: IdentityColorId }) => void;
   onExit: () => void;
@@ -37,7 +37,7 @@ interface PartySetupScreenProps {
 
 /**
  * Figma "Party Setup Page": pick a name and a color, then start (creator) or join (invited) the party. The button
- * stays disabled until there's a name. Doubles as the entry screen, so the "how does this work?" link lives here.
+ * stays disabled until there's a name. Doubles as the entry screen, so the "How does this work?" link lives here.
  */
 export function PartySetupScreen({ mode, savedName, savedColor, demo = false, onSubmit, onExit }: PartySetupScreenProps) {
   const seat = mode.kind === 'join' ? mode.players.length : 0;
@@ -93,19 +93,19 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
           // The creator's is the first shape; a joiner's is the one the party holds for them.
           shape={mode.kind === 'join' ? mode.splotch : SPLOTCHES[0]}
           size={shortScreen ? 'medium' : 'large'}
-          label={trimmed || 'your name'}
+          label={trimmed || 'Your name'}
           identityColor={myColor}
         />
         <TextInput
-          label="your name"
-          placeholder="your name"
+          label="Your name"
+          placeholder="Your name"
           value={name}
           onChange={changeName}
           autoComplete="nickname"
           xstyle={styles.fullWidth}
           data-testid="party-setup-name"
         />
-        <ColorPicker label="favorite color" value={colorId} onChange={changeColor} />
+        <ColorPicker label="Favorite color" value={colorId} onChange={changeColor} />
         <PartyButton
           voice="user"
           identityColor={myColor}
@@ -115,7 +115,7 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
           isDisabled={!trimmed || !!joining}
           data-testid="party-setup-submit"
         >
-          {joining ? 'joining the party...' : mode.kind === 'join' ? 'join the party' : 'start the party'}
+          {joining ? 'Joining the party...' : mode.kind === 'join' ? 'Join the party' : 'Start the party'}
         </PartyButton>
       </PartyCard>
 

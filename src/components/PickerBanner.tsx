@@ -43,7 +43,7 @@ export function PickerBanner({ identityColor, onPickForMe, nudge }: PickerBanner
       {/* The button keeps its width; the message wraps instead (the nudge takes two lines). */}
       <span {...stylex.props(styles.action)}>
         <PartyButton voice="user" identityColor={identityColor} size="small" onPress={onPickForMe} data-testid="pick-for-me">
-          pick for me
+          Pick for me
         </PartyButton>
       </span>
       {nudge && <TimerStrip durationMs={nudge.durationMs} msLeft={nudge.msLeft} />}

@@ -55,7 +55,7 @@ export function RevealScreen({ connection, onExit, onWatchDone, firstReveal }: R
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [stageWidth, setStageWidth] = useState(393);
-  // Where the gallery's "continue the party" button starts, which bounds how tall the gallery can grow.
+  // Where the gallery's "Continue the party" button starts, which bounds how tall the gallery can grow.
   const bottom = useRef<HTMLDivElement>(null);
   const [buttonTop, setButtonTop] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -165,7 +165,7 @@ export function RevealScreen({ connection, onExit, onWatchDone, firstReveal }: R
   // after it).
   const countingDown = state.phase.kind === 'lobby' && state.phase.countdownEndsAt !== null;
   const missedRound = state.phase.kind !== 'lobby';
-  const buttonLabel = countingDown ? 'join the next round' : missedRound ? 'continue' : 'continue the party';
+  const buttonLabel = countingDown ? 'Join the next round' : missedRound ? 'continue' : 'Continue the party';
   usePartyEvents(connection, (e) => {
     if (e.type === 'lobbyCountdownStarted') {
       line.push('next-round', 'button', {

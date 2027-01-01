@@ -17,7 +17,7 @@ import { WaitingScreen } from './screens/WaitingScreen';
 
 /**
  * The simulated party prototype. A plain link starts a new party; `?invite` opens a friend's party link instead
- * (a pretend player created it), to try the joiner's side. `?demo` adds a "try a scenario" menu to the entry screen,
+ * (a pretend player created it), to try the joiner's side. `?demo` adds a "Try a scenario" menu to the entry screen,
  * and `?scenario=<name>` opens straight into one (spec: Prototype: demo mode and testing).
  */
 /** A new party's robots: a different cast, and different luck, each time (scenarios keep theirs fixed). */

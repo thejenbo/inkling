@@ -23,7 +23,7 @@ export function PartyLink({ url }: { url: string }) {
 
   return (
     <div {...stylex.props(styles.row)}>
-      <TextInput label="party link" value={url} isReadOnly xstyle={styles.field} data-testid="lobby-link" />
+      <TextInput label="Party link" value={url} isReadOnly xstyle={styles.field} data-testid="lobby-link" />
       <Button size="medium" onPress={copy} data-testid="lobby-copy">
         {copied ? 'copied!' : 'copy'}
       </Button>

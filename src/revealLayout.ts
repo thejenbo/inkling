@@ -21,7 +21,7 @@ export const REVEAL = {
   galleryTop: 32,
   /** From the gallery's bottom to the dots. */
   galleryGap: 53,
-  /** From the gallery's dot caption to the "continue the party" button, at least. */
+  /** From the gallery's dot caption to the "Continue the party" button, at least. */
   galleryButtonGap: 24,
 } as const;
 
@@ -47,7 +47,7 @@ export function revealDotsTop(scale: number): number {
 }
 
 /**
- * How tall the gallery can be, on a stage whose "continue the party" button starts `buttonTop` down: room for the
+ * How tall the gallery can be, on a stage whose "Continue the party" button starts `buttonTop` down: room for the
  * dots and their caption under it, clear of the button.
  */
 export function revealGalleryRoom(buttonTop: number): number {

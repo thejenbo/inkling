@@ -11,7 +11,7 @@ import { font } from 'themis-ds/tokens/typography.stylex';
 import { SCENARIO_GROUPS, SCENARIOS } from '../scenarios';
 
 /**
- * The demo menu (`?demo`, spec: Prototype: demo mode and testing): "try a scenario", under the entry screen. Each
+ * The demo menu (`?demo`, spec: Prototype: demo mode and testing): "Try a scenario", under the entry screen. Each
  * scenario is a link to `?scenario=<name>`, so it opens straight into that moment and can be copied into the case
  * study. Not designed in Figma; drawn with Themis type and tokens. It lives only here, so the party screens look
  * exactly like the real thing.
@@ -20,7 +20,7 @@ export function ScenarioMenu() {
   return (
     <section {...stylex.props(styles.root)} aria-labelledby="scenario-menu-title" data-testid="scenario-menu">
       <Heading level={2} size="base" id="scenario-menu-title">
-        try a scenario
+        Try a scenario
       </Heading>
       <Text variant="caption">Jump straight into a moment of a party, with pretend friends.</Text>
       {SCENARIO_GROUPS.map((group) => (
