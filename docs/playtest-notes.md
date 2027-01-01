@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Recent colors named for screen readers** (asked 2027-01-01). Each recent color read out its hex code (“light
+  blue, Use #7E9EFD”); now it's “light blue, use this color”, and the strip is a group called “Recent colors”. Visible
+  color names (on the favorite-color swatches, maybe the current color) are still a design question.
 - **Gallery layouts for two and three pages** (asked 2026-12-30, Figma V2). Three pages: the first on its own on the
   left, centered against the other two stacked on the right. Two pages: bigger frames stepping down from top left to
   bottom right. Both scale with the screen and narrow to fit above the dots. Scenarios: “The gallery, three pages”
