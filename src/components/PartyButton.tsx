@@ -9,7 +9,7 @@ import { IdentityScope } from './IdentityScope';
 
 interface PartyButtonProps extends Omit<ButtonProps, 'variant' | 'tone' | 'iconRight' | 'children'> {
   /**
-   * Whose button it is. `user`: filled with the player's identity color (their own actions, like "start the party").
+   * Whose button it is. `user`: filled with the player's identity color (their own actions, like "Start the party").
    * `inkling`: black and white, for Inkling's voice (like "Okay, got it!").
    */
   voice: 'user' | 'inkling';

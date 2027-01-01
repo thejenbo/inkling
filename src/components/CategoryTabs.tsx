@@ -5,11 +5,11 @@ import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { type Category, type CategoryTab, PAGES } from '../party';
 
 const ALL_TABS: readonly { id: CategoryTab; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'animals', label: 'Animals' },
-  { id: 'food', label: 'Food' },
-  { id: 'plants', label: 'Plants' },
-  { id: 'patterns', label: 'Patterns' },
+  { id: 'all', label: 'all' },
+  { id: 'animals', label: 'animals' },
+  { id: 'food', label: 'food' },
+  { id: 'plants', label: 'plants' },
+  { id: 'patterns', label: 'patterns' },
 ];
 const TABS = ALL_TABS.filter((tab) => tab.id === 'all' || PAGES.some((p) => p.categories.includes(tab.id as Category)));
 

@@ -67,7 +67,7 @@ export function PickScreen({ connection, onExit }: PickScreenProps) {
             onPress={() => void send({ type: 'confirmPage' })}
             data-testid="start-coloring"
           >
-            {selected === null ? 'select a page to continue' : 'start coloring'}
+            {selected === null ? 'Select a page to continue' : 'Start coloring'}
           </PartyButton>
         </div>
       </div>

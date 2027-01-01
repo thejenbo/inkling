@@ -64,11 +64,11 @@ export function LobbyScreen({ connection, inviteUrl, onExit }: LobbyScreenProps)
         : `Waiting on ${away === 1 ? 'a friend' : 'a few friends'} still admiring the gallery!`;
 
   const button = counting
-    ? `starting in ${seconds}...`
+    ? `Starting in ${seconds}...`
     : isPicker
       ? round === 1
-        ? 'start the party'
-        : 'start the next round'
+        ? 'Start the party'
+        : 'Start the next round'
       : `waiting for ${picker?.name ?? 'the crew'}...`;
 
   return (

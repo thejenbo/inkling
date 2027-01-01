@@ -20,6 +20,14 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **The favorite color's name, and one chip for every tag** (asked 2027-01-01, Figma “ChipMutation”). The setup card
+  shows the chosen color's name in a chip beside “Favorite color”, for anyone who can't tell the swatches apart. The
+  sticker name tags and the tour's “try it” use the same chip (`ColorChip`): 20px tall, 12px type, white-outlined
+  letters. Teal is now aqua and red is #fd7e80.
+- **Capitalization rules** (asked 2027-01-01, Figma V2). Single words and very short supporting phrases lowercase;
+  phrases and sentences in sentence case; button pairs cased by the longer label; tour buttons in sentence case.
+  Applied across the app: e.g. “Start the party”, “Continue the party”, “Pick for me”, “Party link”, “How does this
+  work?”, lowercase category tabs, and “leave” / “stay”.
 - **Recent colors named for screen readers** (asked 2027-01-01). Each recent color read out its hex code (“light
   blue, Use #7E9EFD”); now it's “light blue, use this color”, and the strip is a group called “Recent colors”. Visible
   color names (on the favorite-color swatches, maybe the current color) are still a design question.

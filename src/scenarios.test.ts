@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENARIOS, startScenario, type StartedScenario } from './scenarios';
 
-const me = { id: 'me', name: 'Jules', color: '#fd7e8f' };
+const me = { id: 'me', name: 'Jules', color: '#fd7e80' };
 
 describe('scenarios', () => {
   let started: StartedScenario | null = null;

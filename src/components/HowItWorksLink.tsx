@@ -10,14 +10,14 @@ import { font } from 'themis-ds/tokens/typography.stylex';
 
 import infoDoodle from '../assets/doodles/info.svg';
 
-/** Figma "About Coloring Party Modal Trigger": the "how does this work?" link under the setup card. */
+/** Figma "About Coloring Party Modal Trigger": the "How does this work?" link under the setup card. */
 export function HowItWorksLink({ onPress }: { onPress: () => void }) {
   return (
     <Button onPress={onPress} {...stylex.props(styles.root)}>
       {({ isFocusVisible }) => (
         <span {...stylex.props(styles.inner, isFocusVisible && styles.focusVisible)}>
           <img src={infoDoodle} alt="" width={13} height={12} {...stylex.props(styles.icon)} />
-          <span {...stylex.props(styles.label)}>how does this work?</span>
+          <span {...stylex.props(styles.label)}>How does this work?</span>
         </span>
       )}
     </Button>

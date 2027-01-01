@@ -4,14 +4,13 @@ import { Button as AriaButton } from 'react-aria-components';
 import { Button, DismissableTooltip, type TooltipPlacement } from 'themis-ds';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
-import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
 import { identityColor } from '../identity';
-import { IdentityScope } from './IdentityScope';
+import { ColorChip } from './ColorChip';
 
 interface TourTooltipProps {
   targetRef: RefObject<Element | null>;
@@ -72,9 +71,7 @@ export function TourTooltip({
           <span {...stylex.props(styles.titleStart)}>
             {title}
             {tryIt && (
-              <IdentityScope color={identityColor('red')}>
-                <span {...stylex.props(styles.tag)}>try it</span>
-              </IdentityScope>
+<ColorChip color={identityColor('red')}>try it</ColorChip>
             )}
           </span>
           {step && <span {...stylex.props(styles.step)}>{`${step.index} of ${step.count}`}</span>}
@@ -129,27 +126,6 @@ const styles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     gap: spacing['2xs'],
-  },
-  // Figma "Superlatives" pill: an identity color fill with a thin border, the heading font at 11px.
-  tag: {
-    paddingInline: spacing['2xs'],
-    paddingBlock: spacing['3xs'],
-    borderStyle: 'solid',
-    borderWidth: borderWidth.widthXs,
-    borderColor: color.border,
-    borderRadius: radius.radiusFull,
-    // The identity red, through IdentityScope.
-    backgroundColor: color.background,
-    color: color.text,
-    fontFamily: fontTheme.familyHeading,
-    fontWeight: font.weightSemibold,
-    fontSize: '11px',
-    lineHeight: 'normal',
-    // A thin white outline on the letters, like the sticker name tags and avatar initials (Jenny, 2026-12-30). Drawn
-    // under the letters, so 3px shows as 1.5px outside them.
-    WebkitTextStrokeWidth: '3px',
-    WebkitTextStrokeColor: primitive.grayscale000,
-    paintOrder: 'stroke fill',
   },
   step: {
     fontWeight: font.weightRegular,

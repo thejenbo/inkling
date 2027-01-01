@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { border as borderWidth } from 'themis-ds/tokens/borderWidth.stylex';
 import { color } from 'themis-ds/tokens/colorTheme.stylex';
-import { color as primitive } from 'themis-ds/tokens/primitives.stylex';
 import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { duration, easing } from 'themis-ds/tokens/motion.stylex';
 import { border as radius } from 'themis-ds/tokens/radius.stylex';
@@ -11,7 +10,7 @@ import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
 import type { Sticker } from '../party';
-import { IdentityScope } from './IdentityScope';
+import { ColorChip } from './ColorChip';
 import { PLACED, PlacedSticker, STICKER_NAMES } from './StickerArt';
 
 export interface StickerSender {
@@ -94,11 +93,9 @@ export function StickerStack({ sticker, senders, isOpen, onToggle, spot }: Stick
               <span data-sender={s.id} {...stylex.props(styles.slot)}>
                 <PlacedSticker sticker={sticker} color={s.color || color.background} />
               </span>
-              <IdentityScope color={s.color}>
-                <span data-name-tag {...stylex.props(styles.name)}>
-                  {s.name}
-                </span>
-              </IdentityScope>
+              <span data-name-tag {...stylex.props(styles.name)}>
+                <ColorChip color={s.color || null}>{s.name}</ColorChip>
+              </span>
             </span>
           ))}
         </span>
@@ -267,24 +264,6 @@ const styles = stylex.create({
     alignItems: 'center',
     gap: spacing['3xs'],
   },
-  name: {
-    display: 'block',
-    paddingInline: spacing['3xs'],
-    borderWidth: borderWidth.widthXs,
-    borderStyle: 'solid',
-    borderColor: color.border,
-    borderRadius: radius.radiusFull,
-    backgroundColor: color.background,
-    color: color.text,
-    fontFamily: fontTheme.familyHeading,
-    fontWeight: font.weightSemibold,
-    fontSize: font.sizeXs,
-    lineHeight: font.lineHeightXs,
-    whiteSpace: 'nowrap',
-    // Black letters with a thin white outline, like the avatars' initials, on every tag (Hue's white one too, so they
-    // all render alike). The stroke is drawn under the letters, so 3px shows as 1.5px outside them.
-    WebkitTextStrokeWidth: '3px',
-    WebkitTextStrokeColor: primitive.grayscale000,
-    paintOrder: 'stroke fill',
-  },
+  // Figma "ChipMutation" under each sticker; this span is what the opening animation moves.
+  name: { display: 'block' },
 });
