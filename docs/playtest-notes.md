@@ -20,6 +20,10 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **New still for Hue coloring** (asked 2027-01-01). The waiting screen's still is now `hue-coloring.svg`, in his
+  party hat, placed exactly where the animation draws. It's see-through, so it now shows while the animation loads
+  (Hue used to fade in from nothing because the old PNG had a white background). Both hats are layers in the SVG;
+  the code keeps the party hat on party screens and the beret elsewhere (`hueColoringStill`).
 - **The favorite color's name, and one chip for every tag** (asked 2027-01-01, Figma “ChipMutation”). The setup card
   shows the chosen color's name in a chip beside “Favorite color”, for anyone who can't tell the swatches apart. The
   sticker name tags and the tour's “try it” use the same chip (`ColorChip`): 20px tall, 12px type, white-outlined

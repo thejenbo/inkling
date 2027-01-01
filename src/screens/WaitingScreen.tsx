@@ -4,9 +4,9 @@ import { font as fontTheme } from 'themis-ds/tokens/fontTheme.stylex';
 import { spacing } from 'themis-ds/tokens/spacing.stylex';
 import { font } from 'themis-ds/tokens/typography.stylex';
 
-import hueColoring from '../assets/hue/waiting/hue-coloring.png';
 import { PartyToolbar } from '../components/PartyToolbar';
 import { HueAnimation } from '../hue/HueAnimation';
+import { hueColoringStill } from '../hue/hueColoringStill';
 import { Timer } from '../components/Timer';
 import { seatedPlayers } from '../crew';
 import { secondsLeft, useCountdown } from '../hooks/useCountdown';
@@ -54,8 +54,10 @@ export function WaitingScreen({ connection, onExit }: WaitingScreenProps) {
         <div {...stylex.props(styles.hueBox)}>
           <HueAnimation
             animation="coloring"
-            still={<img src={hueColoring} alt="" width={329} height={268} {...stylex.props(styles.hue)} />}
-            fadeIn
+            still={<img src={hueColoringStill('party')} alt="" width={1482} height={1226} {...stylex.props(styles.hueRive)} />}
+            // The still is see-through (the old PNG's white background is why Hue used to fade in from nothing), so it
+            // holds his spot until the animation starts.
+            stillWhileLoading
             xstyle={styles.hueRive}
           />
         </div>
@@ -81,25 +83,23 @@ const styles = stylex.create({
     // Figma: 130px under the top bar (the fill layout's own 16px gap is already there).
     paddingTop: `calc(130px - ${spacing.sm})`,
   },
-  // Hue's spot: the still image's size, so the screen doesn't shift when the animation takes over.
+  // Hue's spot (Figma's placeholder size), so the screen doesn't shift when the animation takes over.
   hueBox: {
     position: 'relative',
     width: '329px',
     maxWidth: '100%',
     aspectRatio: '329 / 268',
   },
-  hue: {
-    display: 'block',
-    width: '100%',
-    height: 'auto',
-  },
-  // The Rive artboard (1481 × 1225) is a little taller than the image; centered on it.
+  // The Rive artboard (1481 × 1225), centered in Hue's spot. The still (hue-coloring.svg, in his party hat: this is a party screen) is drawn on
+  // the same artboard, so it sits exactly where the animation does.
   hueRive: {
     position: 'absolute',
     left: 0,
     right: 0,
     top: '50%',
     transform: 'translateY(-50%)',
+    width: '100%',
+    height: 'auto',
     aspectRatio: '1481 / 1225',
   },
   text: {
