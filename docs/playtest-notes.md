@@ -21,7 +21,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 ## Done
 
 - **Floral Quilt page** (asked 2027-01-01). Jenny's seventh page, under plants and patterns, marked intricate (176
-  areas, a stacked export). The 28 near-black specks in the export are left out, like the seam fills.
+  areas, a stacked export). The 28 near-black specks in the export are left out, like the seam fills. Also removed
+  three repeated Done entries below.
 - **New still for Hue coloring** (asked 2027-01-01). The waiting screen's still is now `hue-coloring.svg`, in his
   party hat, placed exactly where the animation draws. It's see-through, so it now shows while the animation loads
   (Hue used to fade in from nothing because the old PNG had a white background). Both hats are layers in the SVG;
@@ -92,15 +93,6 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 - **White flash before Hue colors** (asked 2026-12-22). On the waiting screen, Hue's still image (which has a white
   background) no longer shows while the animation loads; Hue fades in instead.
-
-- **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
-  the gallery can grow to the full width on wide phones (and grows on short screens too).
-
-- **White flash before Hue colors** (asked 2026-12-22). On the waiting screen, Hue's still image (which has a white
-  background) no longer shows while the animation loads; Hue fades in instead.
-
-- **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
-  the gallery can grow to the full width on wide phones (and grows on short screens too).
 
 - **Gallery dots move down** (asked 2026-12-22). On the gallery the dots slide down under it as you swipe on, so
   the gallery can grow to the full width on wide phones (and grows on short screens too).
