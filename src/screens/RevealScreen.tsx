@@ -289,7 +289,7 @@ export function RevealScreen({ connection, onExit, onWatchDone, firstReveal }: R
               slides={slides}
               current={Math.min(current, slides.length - 1)}
               onSelect={goTo}
-              caption={onGallery ? 'that’s everyone!' : 'swipe to view more'}
+              caption={onGallery ? 'That’s everyone!' : 'Swipe to view more'}
             />
           </div>
         </div>

@@ -20,7 +20,7 @@ interface ColorChipProps {
 
 /**
  * Figma "ChipMutation": a small read-only label pill, a Themis Chip in a color of the player's (or white) with the
- * heading font. The name tags under reaction stickers, the tour's "try it", and the chosen favorite color's name.
+ * heading font. The name tags under reaction stickers, the tour's "Try it", and the chosen favorite color's name.
  *
  * Its own span rather than a wrapped Themis Chip: Chip takes only its tones, and this fill is a runtime color.
  */
@@ -33,7 +33,8 @@ export function ColorChip({ color: fill, children, 'aria-hidden': ariaHidden, xs
 }
 
 const styles = stylex.create({
-  // Figma: 20px tall, 4px × 2px padding inside a 1px border (Figma's stroke is inside, so it comes off the padding).
+  // Figma: 20px tall, 6px × 2px padding inside a 1px border (4px on the chip, 2px more around its text; Figma's stroke
+  // is inside, so it comes off the padding).
   chip: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -41,7 +42,7 @@ const styles = stylex.create({
     flexShrink: 0,
     boxSizing: 'border-box',
     height: '20px',
-    paddingInline: `calc(${spacing['2xs']} - ${borderWidth.widthXs})`,
+    paddingInline: `calc(${spacing['2xs']} + ${spacing['3xs']} - ${borderWidth.widthXs})`,
     paddingBlock: `calc(${spacing['3xs']} - ${borderWidth.widthXs})`,
     borderStyle: 'solid',
     borderWidth: borderWidth.widthXs,

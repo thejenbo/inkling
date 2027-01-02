@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Chip padding and more capitals** (asked 2027-01-01, Figma). The chip (name tags, “Try it”, the favorite color)
+  has 2px more room on each side of its text, as in Figma. “Swipe to view more”, “That’s everyone!” and “Try it” are
+  sentence case now, and modal buttons always are (“Leave” and “Stay”).
 - **Fredoka looked bolder than in Figma** (asked 2027-01-01). Fredoka One comes in one weight, but Inkling's labels
   ask for semibold or bold, so Safari thickened the letters itself (about 6% more ink on a button label). The app
   now never fakes bold, and on a Mac draws text the lighter way Figma does. Outfit is unaffected.

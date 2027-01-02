@@ -20,7 +20,7 @@ interface SlideIndicatorsProps {
   slides: readonly Slide[];
   current: number;
   onSelect: (index: number) => void;
-  /** Under the dots: "swipe to view more", or "that’s everyone!" on the last slide. */
+  /** Under the dots: "Swipe to view more", or "That’s everyone!" on the last slide. */
   caption: string;
 }
 

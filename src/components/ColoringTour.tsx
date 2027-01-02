@@ -20,7 +20,7 @@ export interface TourTargets {
   help: RefObject<HTMLButtonElement | null>;
 }
 
-/** What the player just did, so "try it" tips can notice. */
+/** What the player just did, so "Try it" tips can notice. */
 export type TourSignal = 'hue' | 'pad' | 'fill' | 'pan' | 'zoom' | 'recents-open' | 'recents-closed' | 'redo' | 'done';
 
 type TourState =
@@ -153,7 +153,7 @@ export function useColoringTour(targets: TourTargets, { welcome }: { welcome?: b
     go(takeTour ? tip(0) : { kind: 'skipped' });
   };
 
-  /** The player did something; a "try it" tip may move on. */
+  /** The player did something; a "Try it" tip may move on. */
   const notify = (signal: TourSignal) => {
     if (state.kind !== 'tip') return;
     tried.current.add(signal);
