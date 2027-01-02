@@ -20,6 +20,9 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Fredoka looked bolder than in Figma** (asked 2027-01-01). Fredoka One comes in one weight, but Inkling's labels
+  ask for semibold or bold, so Safari thickened the letters itself (about 6% more ink on a button label). The app
+  now never fakes bold, and on a Mac draws text the lighter way Figma does. Outfit is unaffected.
 - **Floral Quilt page** (asked 2027-01-01). Jenny's seventh page, under plants and patterns, marked intricate (176
   areas, a stacked export). The 28 near-black specks in the export are left out, like the seam fills. Also removed
   three repeated Done entries below.
