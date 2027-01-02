@@ -16,7 +16,7 @@ interface TourTooltipProps {
   targetRef: RefObject<Element | null>;
   placement: TooltipPlacement;
   title: string;
-  /** Shows the "try it" tag: the tip is something to do, not just look at. */
+  /** Shows the "Try it" tag: the tip is something to do, not just look at. */
   tryIt?: boolean;
   /** "1 of 7". Left out for the "No problem!" tip. */
   step?: { index: number; count: number };
@@ -39,7 +39,7 @@ interface TourTooltipProps {
 
 /**
  * Figma "TooltipMutation": a tour tip. A Themis DismissableTooltip (without its close button unless `dismissable`),
- * with Inkling's title row ("try it" tag, step count) and footer ("Skip tour", Prev, Next).
+ * with Inkling's title row ("Try it" tag, step count) and footer ("Skip tour", Prev, Next).
  */
 export function TourTooltip({
   targetRef,
@@ -71,7 +71,7 @@ export function TourTooltip({
           <span {...stylex.props(styles.titleStart)}>
             {title}
             {tryIt && (
-<ColorChip color={identityColor('red')}>try it</ColorChip>
+<ColorChip color={identityColor('red')}>Try it</ColorChip>
             )}
           </span>
           {step && <span {...stylex.props(styles.step)}>{`${step.index} of ${step.count}`}</span>}
