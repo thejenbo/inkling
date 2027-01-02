@@ -20,6 +20,8 @@ Device notes: unless an item says otherwise, seen in mobile Chrome on Jenny's iP
 
 ## Done
 
+- **Floral Quilt page** (asked 2027-01-01). Jenny's seventh page, under plants and patterns, marked intricate (176
+  areas, a stacked export). The 28 near-black specks in the export are left out, like the seam fills.
 - **New still for Hue coloring** (asked 2027-01-01). The waiting screen's still is now `hue-coloring.svg`, in his
   party hat, placed exactly where the animation draws. It's see-through, so it now shows while the animation loads
   (Hue used to fade in from nothing because the old PNG had a white background). Both hats are layers in the SVG;

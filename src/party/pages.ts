@@ -17,4 +17,5 @@ export const PAGES: readonly Page[] = [
   page('bunny-and-blossoms', 'Bunny and Blossoms', 'animals', 'simple'),
   page('mirrored-folk-botanicals', 'Mirrored Folk Botanicals', ['plants', 'patterns'], 'intricate'),
   page('berries-cherries-n-blossoms', 'Berries, Cherries ’n Blossoms', 'food', 'intricate'),
+  page('floral-quilt', 'Floral Quilt', ['plants', 'patterns'], 'intricate'),
 ];
