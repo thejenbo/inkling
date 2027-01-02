@@ -1,3 +1,12 @@
 body {
   margin: 0;
+  /*
+   * Don't fake bold. The heading font, Fredoka One, comes in one weight (Regular), and Figma draws it at that weight,
+   * but labels ask for semibold or bold: Safari then thickens the letters itself, which looks bolder than Figma
+   * (Jenny, 2027-01-01). Outfit's weights are real, so it's unaffected.
+   */
+  font-synthesis-weight: none;
+  /* On a Mac, draw text the lighter way Figma does (phones already do). */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
