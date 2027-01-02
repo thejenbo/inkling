@@ -5,7 +5,7 @@ import { TextInput } from 'themis-ds';
 import { ColorPicker } from '../components/ColorPicker';
 import { HowItWorks } from '../components/HowItWorks';
 import { ScenarioMenu } from '../components/ScenarioMenu';
-import { NameSplotch, type SplotchShape } from '../components/NameSplotch';
+import { NAME_CHARACTER_LIMIT, NameSplotch, type SplotchShape } from '../components/NameSplotch';
 import { PartyButton } from '../components/PartyButton';
 import { PartyCard } from '../components/PartyCard';
 import { PartyToolbar } from '../components/PartyToolbar';
@@ -41,7 +41,7 @@ interface PartySetupScreenProps {
  */
 export function PartySetupScreen({ mode, savedName, savedColor, demo = false, onSubmit, onExit }: PartySetupScreenProps) {
   const seat = mode.kind === 'join' ? mode.players.length : 0;
-  const [name, setName] = useState(savedName);
+  const [name, setName] = useState(() => savedName.slice(0, NAME_CHARACTER_LIMIT));
   const [colorId, setColorId] = useState<IdentityColorId>(
     () => savedColor ?? defaultColorForSeat(seat, mode.kind === 'join' ? mode.players.map((p) => p.color) : []),
   );
@@ -50,7 +50,18 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
   // 2026-12-21). Meanwhile the button reads "joining the party..." and is disabled, and looks it.
   const [confetti, setConfetti] = useState(0);
   const [joining, setJoining] = useState<{ name: string; color: IdentityColorId } | null>(null);
-  const changeName = (next: string) => setName(next);
+  // The name stops at the limit, so the field never shows an error (Jenny, 2027-01-01); the count under it says why.
+  // Once it's full, more typing does nothing (stopped before it lands, so the cursor stays put), and a paste that runs
+  // past is cut to fit.
+  const stopWhenFull = (event: FormEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const replacing = input.selectionStart !== input.selectionEnd;
+    if (input.value.length >= NAME_CHARACTER_LIMIT && !replacing) event.preventDefault();
+  };
+  const changeName = (next: string) =>
+    setName((current) =>
+      next.length <= NAME_CHARACTER_LIMIT ? next : current.length >= NAME_CHARACTER_LIMIT ? current : next.slice(0, NAME_CHARACTER_LIMIT),
+    );
   const changeColor = (next: IdentityColorId) => setColorId(next);
 
   const trimmed = name.trim();
@@ -101,7 +112,9 @@ export function PartySetupScreen({ mode, savedName, savedColor, demo = false, on
           placeholder="Your name"
           value={name}
           onChange={changeName}
+          onBeforeInput={stopWhenFull}
           autoComplete="nickname"
+          characterLimit={NAME_CHARACTER_LIMIT}
           xstyle={styles.fullWidth}
           data-testid="party-setup-name"
         />
