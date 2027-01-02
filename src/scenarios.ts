@@ -350,7 +350,7 @@ export const SCENARIOS: readonly Scenario[] = [
       run.act({ type: 'seeGallery' });
       run.act({ type: 'playAgain' });
       run.until((s) => s.players[MO]?.location === 'lobby', { stepMs: 1_000, maxMs: 5 * MIN });
-      // Long enough on "waiting for Mo..." to read it, then the countdown.
+      // Long enough on "Waiting for Mo..." to read it, then the countdown.
       const ph = run.state().phase;
       if (ph.kind === 'lobby' && ph.softLimitAt !== null) run.skip(ph.softLimitAt - run.clock.now() - 8_000);
     },

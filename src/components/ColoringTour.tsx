@@ -248,7 +248,7 @@ export function useColoringTour(targets: TourTargets, { welcome }: { welcome?: b
   return {
     /** Welcome dialog or a tip is up: the round's toasts wait. */
     active,
-    /** The crew tip is up: "i'm done" only shows its caption. */
+    /** The crew tip is up: "I’m done" only shows its caption. */
     onCrewTip: current?.title === 'Your coloring crew',
     /** The help button pulses after skipping. */
     pulseHelp: state.kind === 'skipped',
