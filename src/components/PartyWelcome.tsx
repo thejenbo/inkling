@@ -30,8 +30,8 @@ interface PartyWelcomeProps {
    */
   intro?: readonly string[];
   /**
-   * The speech's width and right inset differ per screen in Figma: 146px flush right on setup, 171px 3px in on the
-   * lobby (where the card is 338px, not the full 345px).
+   * Where Hue and his line are placed from: the content column on setup, the lobby's narrower card (338px, not the
+   * full 345px) on the lobby.
    * @default 'setup'
    */
   layout?: 'setup' | 'lobby';
@@ -185,13 +185,20 @@ const styles = stylex.create({
     // 647 / 884 of the width.
     height: '160.553px',
   },
-  // Placed as in Figma, where the text box overlaps Hue's (mostly empty) frame rather than sharing the row with it.
+  // Figma: 146px wide flush right on setup, 171px 3px in on the lobby, from the top, overlapping Hue's (mostly empty)
+  // frame. Built to keep clear of Hue and the card on both (Jenny, 2026-12-30 for the lobby, 2027-01-01 for setup):
+  // it starts 166px into the column, just past his ear, so on a narrow phone it narrows instead of sliding over him;
+  // and a line that runs longer than three phone lines (a long host name in "You've been invited to join …'s coloring
+  // party!", or larger type on wide screens) grows up into the space above rather than down onto the card. The box
+  // ends 24px above the card (where three 24px lines from Figma's 2px top end) and is at least three lines tall, so
+  // shorter lines still start at the top.
   speech: {
     position: 'absolute',
-    top: '2px',
+    left: '166px',
     right: 0,
+    bottom: '24px',
+    minHeight: '72px',
     margin: 0,
-    width: '146px',
     textAlign: 'center',
     fontFamily: fontTheme.familyBody,
     fontWeight: font.weightBold,
@@ -212,17 +219,6 @@ const styles = stylex.create({
     animationTimingFunction: easing.standard,
     animationFillMode: 'both',
   },
-  // Figma: 171px wide, 3px in from the column (half a pixel outside the card), from the top. Kept clear of Hue
-  // (Jenny, 2026-12-30): it starts 166px into the card, just past his ear, so on a narrow phone it narrows instead of
-  // sliding over him; and a line that runs longer than three phone lines (or is set larger, on wide screens) grows
-  // up into the space above rather than down onto his right paw. The box ends 24px above the card (where three
-  // 24px lines from Figma's 2px top end) and is at least three lines tall, so shorter lines still start at the top.
-  speechLobby: {
-    width: 'auto',
-    left: '166px',
-    right: '-0.5px',
-    top: 'auto',
-    bottom: '24px',
-    minHeight: '72px',
-  },
+  // The lobby's card is the welcome's width here, and Figma's text reaches half a pixel past it.
+  speechLobby: { right: '-0.5px' },
 });
